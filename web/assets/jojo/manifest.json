@@ -1,0 +1,365 @@
+{
+  "style": "JoJo's Bizarre Adventure Part 4 (Diamond is Unbreakable)",
+  "backgrounds": {
+    "train_station_airport": "assets/jojo/backgrounds/train_station_airport.jpg",
+    "dorm_entrance": "assets/jojo/backgrounds/dorm_entrance.jpg",
+    "supervisor_office": "assets/jojo/backgrounds/supervisor_office.jpg",
+    "lab_main": "assets/jojo/backgrounds/lab_main.jpg",
+    "dorm_kitchen": "assets/jojo/backgrounds/dorm_kitchen.jpg",
+    "scenic_lookout": "assets/jojo/backgrounds/scenic_lookout.jpg",
+    "downtown_cafe": "assets/jojo/backgrounds/downtown_cafe.jpg",
+    "dorm_hallway": "assets/jojo/backgrounds/dorm_hallway.jpg",
+    "dorm_lounge": "assets/jojo/backgrounds/dorm_lounge.jpg",
+    "dorm_player_room": "assets/jojo/backgrounds/dorm_player_room.jpg",
+    "dorm_girl_room": "assets/jojo/backgrounds/dorm_girl_room.jpg",
+    "dorm_laundry": "assets/jojo/backgrounds/dorm_laundry.jpg",
+    "dorm_rooftop": "assets/jojo/backgrounds/dorm_rooftop.jpg",
+    "dorm_balcony": "assets/jojo/backgrounds/dorm_balcony.jpg",
+    "campus_walkway": "assets/jojo/backgrounds/campus_walkway.jpg",
+    "lab_breakroom": "assets/jojo/backgrounds/lab_breakroom.jpg",
+    "campus_quad": "assets/jojo/backgrounds/campus_quad.jpg",
+    "server_room": "assets/jojo/backgrounds/server_room.jpg",
+    "campus_library": "assets/jojo/backgrounds/campus_library.jpg",
+    "library_study_pod": "assets/jojo/backgrounds/library_study_pod.jpg",
+    "conference_hall": "assets/jojo/backgrounds/conference_hall.jpg",
+    "lecture_hall": "assets/jojo/backgrounds/lecture_hall.jpg",
+    "campus_cafe": "assets/jojo/backgrounds/campus_cafe.jpg",
+    "campus_gym": "assets/jojo/backgrounds/campus_gym.jpg",
+    "bus_stop": "assets/jojo/backgrounds/bus_stop.jpg",
+    "admin_office": "assets/jojo/backgrounds/admin_office.jpg",
+    "city_bookstore": "assets/jojo/backgrounds/city_bookstore.jpg",
+    "supermarket": "assets/jojo/backgrounds/supermarket.jpg",
+    "city_park": "assets/jojo/backgrounds/city_park.jpg",
+    "botanical_garden": "assets/jojo/backgrounds/botanical_garden.jpg",
+    "cozy_pub": "assets/jojo/backgrounds/cozy_pub.jpg",
+    "beach_boardwalk": "assets/jojo/backgrounds/beach_boardwalk.jpg",
+    "hotel_lobby": "assets/jojo/backgrounds/hotel_lobby.jpg",
+    "sandy_beach": "assets/jojo/backgrounds/sandy_beach.jpg",
+    "city_clinic": "assets/jojo/backgrounds/city_clinic.jpg",
+    "city_bank_rental": "assets/jojo/backgrounds/city_bank_rental.jpg",
+    "ski_lodge": "assets/jojo/backgrounds/ski_lodge.jpg",
+    "surf_shack": "assets/jojo/backgrounds/surf_shack.jpg",
+    "mountain_trailhead": "assets/jojo/backgrounds/mountain_trailhead.jpg",
+    "farmers_market": "assets/jojo/backgrounds/farmers_market.jpg",
+    "dorm_bathroom": "assets/jojo/backgrounds/dorm_bathroom.jpg"
+  },
+  "characters": {
+    "uncle_ben": "assets/jojo/characters/uncle_ben.png",
+    "prof_arthur_pendleton": "assets/jojo/characters/prof_arthur_pendleton.png",
+    "hana_sato": "assets/jojo/characters/hana_sato.png",
+    "chloe_miller": "assets/jojo/characters/chloe_miller.png",
+    "maren_solberg": "assets/jojo/characters/maren_solberg.png",
+    "tessa_morgan": "assets/jojo/characters/tessa_morgan.png",
+    "emma_lindqvist": "assets/jojo/characters/emma_lindqvist.png",
+    "sofia_garcia": "assets/jojo/characters/sofia_garcia.png",
+    "maya_patel": "assets/jojo/characters/maya_patel.png",
+    "aria_kim": "assets/jojo/characters/aria_kim.png",
+    "zoe_chen": "assets/jojo/characters/zoe_chen.png",
+    "nina_kowalski": "assets/jojo/characters/nina_kowalski.png",
+    "claire_dubois": "assets/jojo/characters/claire_dubois.png",
+    "elena_rossi": "assets/jojo/characters/elena_rossi.png",
+    "rachel_bennett": "assets/jojo/characters/rachel_bennett.png",
+    "liam_foster": "assets/jojo/characters/liam_foster.png",
+    "julian_vance": "assets/jojo/characters/julian_vance.png",
+    "dr_evelyn_shaw": "assets/jojo/characters/dr_evelyn_shaw.png",
+    "marcus_chen": "assets/jojo/characters/marcus_chen.png",
+    "prof_linda_cho": "assets/jojo/characters/prof_linda_cho.png",
+    "dr_samir_nair": "assets/jojo/characters/dr_samir_nair.png",
+    "oliver_wright": "assets/jojo/characters/oliver_wright.png",
+    "beatrice_cole": "assets/jojo/characters/beatrice_cole.png",
+    "derek_vance": "assets/jojo/characters/derek_vance.png",
+    "kevin_park": "assets/jojo/characters/kevin_park.png",
+    "dr_helena_keller": "assets/jojo/characters/dr_helena_keller.png",
+    "amara_okafor": "assets/jojo/characters/amara_okafor.png",
+    "prof_robert_hayes": "assets/jojo/characters/prof_robert_hayes.png",
+    "leo_martinez": "assets/jojo/characters/leo_martinez.png",
+    "mia_turner": "assets/jojo/characters/mia_turner.png",
+    "arthur_blackwood": "assets/jojo/characters/arthur_blackwood.png",
+    "sam_brooks": "assets/jojo/characters/sam_brooks.png",
+    "rosa_delgado": "assets/jojo/characters/rosa_delgado.png",
+    "ethan_brooks": "assets/jojo/characters/ethan_brooks.png",
+    "lucas_meyer": "assets/jojo/characters/lucas_meyer.png",
+    "noah_reed": "assets/jojo/characters/noah_reed.png",
+    "olivia_grant": "assets/jojo/characters/olivia_grant.png",
+    "priya_sharma": "assets/jojo/characters/priya_sharma.png",
+    "daniel_ortiz": "assets/jojo/characters/daniel_ortiz.png",
+    "dr_hannah_oneil": "assets/jojo/characters/dr_hannah_oneil.png",
+    "victor_alvarez": "assets/jojo/characters/victor_alvarez.png",
+    "caleb_mercer": "assets/jojo/characters/caleb_mercer.png",
+    "freya_lind": "assets/jojo/characters/freya_lind.png",
+    "tomas_silva": "assets/jojo/characters/tomas_silva.png",
+    "kate_callahan": "assets/jojo/characters/kate_callahan.png"
+  },
+  "spriteMeta": {
+    "uncle_ben": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "prof_arthur_pendleton": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "hana_sato": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "chloe_miller": {
+      "scale": 1.0,
+      "x": "52%",
+      "y": "0%",
+      "flip": false
+    },
+    "maren_solberg": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "tessa_morgan": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "emma_lindqvist": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "sofia_garcia": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "maya_patel": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "aria_kim": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "zoe_chen": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "nina_kowalski": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "claire_dubois": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "elena_rossi": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "rachel_bennett": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "liam_foster": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "julian_vance": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "dr_evelyn_shaw": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "marcus_chen": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "prof_linda_cho": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "dr_samir_nair": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "oliver_wright": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "beatrice_cole": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "derek_vance": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "kevin_park": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "dr_helena_keller": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "amara_okafor": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "prof_robert_hayes": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "leo_martinez": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "mia_turner": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "arthur_blackwood": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "sam_brooks": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "rosa_delgado": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "ethan_brooks": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "lucas_meyer": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "noah_reed": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "olivia_grant": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "priya_sharma": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "daniel_ortiz": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "dr_hannah_oneil": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "victor_alvarez": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "caleb_mercer": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "freya_lind": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "tomas_silva": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "kate_callahan": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    }
+  }
+}

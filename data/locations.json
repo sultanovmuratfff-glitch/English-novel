@@ -1,0 +1,842 @@
+[
+  {
+    "id": "dorm_player_room",
+    "name": "Твоя комната в общежитии",
+    "zone": "dorm",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "university_dorm_room, single_bed, messy_desk, laptop, textbooks, warm_desk_lamp, window_curtains, anime_background",
+    "connected_to": [
+      "dorm_hallway",
+      "dorm_kitchen",
+      "dorm_balcony"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "home_dorm_clothing",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "dorm_girl_room",
+    "name": "Комната соседки",
+    "zone": "dorm",
+    "time_slots": [
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "cozy_dorm_room, fairy_lights, plushies_on_bed, posters_on_wall, vanity_mirror, soft_warm_lighting, anime_background",
+    "connected_to": [
+      "dorm_hallway"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "home_dorm_clothing",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "dorm_hallway",
+    "name": "Коридор общежития",
+    "zone": "dorm",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "dormitory_corridor, wooden_doors, bulletin_board, fluorescent_lights, carpet_floor, anime_background",
+    "connected_to": [
+      "dorm_player_room",
+      "dorm_girl_room",
+      "dorm_kitchen",
+      "dorm_lounge",
+      "dorm_laundry",
+      "dorm_entrance",
+      "dorm_rooftop",
+      "dorm_balcony"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "home_dorm_clothing",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "dorm_kitchen",
+    "name": "Общая кухня общаги",
+    "zone": "dorm",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "shared_dorm_kitchen, stove, refrigerator, coffee_maker, dining_table, mugs, cozy_lighting, anime_background",
+    "connected_to": [
+      "dorm_hallway",
+      "dorm_player_room"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "home_dorm_clothing",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "dorm_lounge",
+    "name": "Комната отдыха / Кинозал общаги",
+    "zone": "dorm",
+    "time_slots": [
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "dorm_common_room, large_sofa, tv_screen, bean_bags, board_games, dimmed_lights, anime_background",
+    "connected_to": [
+      "dorm_hallway"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "home_dorm_clothing",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "dorm_laundry",
+    "name": "Прачечная в подвале",
+    "zone": "dorm",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "basement_laundry_room, washing_machines, laundry_baskets, vending_machine, bright_lights, anime_background",
+    "connected_to": [
+      "dorm_hallway"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "home_dorm_clothing",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "dorm_rooftop",
+    "name": "Крыша общежития",
+    "zone": "dorm",
+    "time_slots": [
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "building_rooftop, chain_link_fence, city_skyline, sunset_or_night_sky, bench, breeze, anime_background",
+    "connected_to": [
+      "dorm_hallway"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "home_dorm_clothing",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "dorm_balcony",
+    "name": "Общий балкон этажа",
+    "zone": "dorm",
+    "time_slots": [
+      "morning",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "dorm_balcony, railing, campus_trees_view, twilight, soft_lights, anime_background",
+    "connected_to": [
+      "dorm_player_room",
+      "dorm_hallway"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "home_dorm_clothing",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "dorm_entrance",
+    "name": "Вход и ресепшен общежития",
+    "zone": "dorm",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "dormitory_lobby, security_desk, mailboxes, glass_doors, campus_outside, anime_background",
+    "connected_to": [
+      "dorm_hallway",
+      "campus_walkway"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "home_dorm_clothing",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "campus_walkway",
+    "name": "Главная аллея кампуса",
+    "zone": "campus",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "university_campus_pathway, autumn_trees, brick_buildings, benches, sunlight_through_leaves, anime_background",
+    "connected_to": [
+      "dorm_entrance",
+      "lab_main",
+      "campus_library",
+      "campus_cafe",
+      "campus_quad",
+      "bus_stop",
+      "campus_gym",
+      "city_clinic"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "nature_nz_weather",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "campus_quad",
+    "name": "Центральная лужайка кампуса",
+    "zone": "campus",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening"
+    ],
+    "visual_tags": "university_quad, green_lawn, fountain, students_in_distance, historic_clocktower, anime_background",
+    "connected_to": [
+      "campus_walkway",
+      "lecture_hall",
+      "admin_office",
+      "conference_hall"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "nature_nz_weather",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "lab_main",
+    "name": "Основная исследовательская лаборатория",
+    "zone": "campus",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "university_research_lab, workstations, dual_monitors, whiteboard_with_formulas, lab_equipment, bright_interior, anime_background",
+    "connected_to": [
+      "campus_walkway",
+      "lab_breakroom",
+      "supervisor_office",
+      "server_room"
+    ],
+    "register": "academic",
+    "macro_themes": [
+      "work_lab_code",
+      "academic_argumentation"
+    ]
+  },
+  {
+    "id": "lab_breakroom",
+    "name": "Кофе-поинт при лаборатории",
+    "zone": "campus",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening"
+    ],
+    "visual_tags": "office_breakroom, espresso_machine, microwave, small_round_table, notice_board, anime_background",
+    "connected_to": [
+      "lab_main"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "work_lab_code",
+      "food_cafes_social",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "supervisor_office",
+    "name": "Кабинет научного руководителя",
+    "zone": "campus",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening"
+    ],
+    "visual_tags": "professor_office, bookshelves_full_of_books, oak_desk, framed_diplomas, armchair, window_blinds, anime_background",
+    "connected_to": [
+      "lab_main"
+    ],
+    "register": "academic",
+    "macro_themes": [
+      "academic_argumentation",
+      "problems_decisions_time"
+    ]
+  },
+  {
+    "id": "server_room",
+    "name": "Серверная / Чистая комната",
+    "zone": "campus",
+    "time_slots": [
+      "day",
+      "evening"
+    ],
+    "visual_tags": "server_room, glowing_racks, blue_led_lights, glass_partition, high_tech, anime_background",
+    "connected_to": [
+      "lab_main"
+    ],
+    "register": "academic",
+    "macro_themes": [
+      "work_lab_code",
+      "problems_decisions_time"
+    ]
+  },
+  {
+    "id": "campus_library",
+    "name": "Университетская библиотека (тихая зона)",
+    "zone": "campus",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "grand_university_library, tall_bookshelves, reading_lamps, wooden_tables, quiet_atmosphere, anime_background",
+    "connected_to": [
+      "campus_walkway",
+      "library_study_pod"
+    ],
+    "register": "academic",
+    "macro_themes": [
+      "academic_argumentation",
+      "problems_decisions_time"
+    ]
+  },
+  {
+    "id": "library_study_pod",
+    "name": "Переговорка в библиотеке",
+    "zone": "campus",
+    "time_slots": [
+      "day",
+      "evening"
+    ],
+    "visual_tags": "glass_study_room, whiteboard, laptops, coffee_cups, cozy_enclosed_space, anime_background",
+    "connected_to": [
+      "campus_library"
+    ],
+    "register": "academic",
+    "macro_themes": [
+      "academic_argumentation",
+      "work_lab_code"
+    ]
+  },
+  {
+    "id": "lecture_hall",
+    "name": "Большая лекционная аудитория",
+    "zone": "campus",
+    "time_slots": [
+      "morning",
+      "day"
+    ],
+    "visual_tags": "university_lecture_hall, tiered_seating, projector_screen, chalkboard, podium, anime_background",
+    "connected_to": [
+      "campus_quad"
+    ],
+    "register": "academic",
+    "macro_themes": [
+      "academic_argumentation"
+    ]
+  },
+  {
+    "id": "conference_hall",
+    "name": "Конференц-зал / Постерная сессия",
+    "zone": "campus",
+    "time_slots": [
+      "day",
+      "evening"
+    ],
+    "visual_tags": "academic_conference_hall, poster_boards, stage, microphone, banner, bright_lights, anime_background",
+    "connected_to": [
+      "campus_quad",
+      "hotel_lobby"
+    ],
+    "register": "academic",
+    "macro_themes": [
+      "academic_argumentation",
+      "work_lab_code"
+    ]
+  },
+  {
+    "id": "campus_cafe",
+    "name": "Кафетерий на кампусе",
+    "zone": "campus",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening"
+    ],
+    "visual_tags": "campus_coffee_shop, pastry_display, menu_board, wooden_tables, large_windows, warm_atmosphere, anime_background",
+    "connected_to": [
+      "campus_walkway"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "food_cafes_social",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "admin_office",
+    "name": "Деканат и отдел грантов",
+    "zone": "campus",
+    "time_slots": [
+      "morning",
+      "day"
+    ],
+    "visual_tags": "university_admin_office, reception_counter, filing_cabinets, potted_plant, papers, anime_background",
+    "connected_to": [
+      "campus_quad"
+    ],
+    "register": "neutral",
+    "macro_themes": [
+      "money_rules_bureaucracy",
+      "academic_argumentation"
+    ]
+  },
+  {
+    "id": "campus_gym",
+    "name": "Университетский спортзал и бассейн",
+    "zone": "campus",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening"
+    ],
+    "visual_tags": "indoor_gym_or_pool_deck, fitness_equipment, large_windows, clean_modern_interior, anime_background",
+    "connected_to": [
+      "campus_walkway"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "health_sport_body",
+      "problems_decisions_time"
+    ]
+  },
+  {
+    "id": "bus_stop",
+    "name": "Автобусная остановка у кампуса",
+    "zone": "city",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "bus_stop_shelter, street_lights, evening_traffic_blur, bench, anime_background",
+    "connected_to": [
+      "campus_walkway",
+      "downtown_cafe",
+      "supermarket",
+      "beach_boardwalk",
+      "cozy_pub",
+      "city_bank_rental",
+      "train_station_airport",
+      "mountain_trailhead"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "food_cafes_social",
+      "money_rules_bureaucracy"
+    ]
+  },
+  {
+    "id": "downtown_cafe",
+    "name": "Уютная кофейня в центре города",
+    "zone": "city",
+    "time_slots": [
+      "day",
+      "evening"
+    ],
+    "visual_tags": "aesthetic_city_cafe, brick_wall, pendant_lights, latte_art, rain_or_sunlight_window, anime_background",
+    "connected_to": [
+      "bus_stop",
+      "city_bookstore",
+      "city_park",
+      "city_bank_rental",
+      "farmers_market"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "food_cafes_social",
+      "money_rules_bureaucracy"
+    ]
+  },
+  {
+    "id": "city_bookstore",
+    "name": "Независимый книжный магазин",
+    "zone": "city",
+    "time_slots": [
+      "day",
+      "evening"
+    ],
+    "visual_tags": "cozy_indie_bookstore, wooden_shelves, warm_lamps, ladder, stacks_of_books, anime_background",
+    "connected_to": [
+      "downtown_cafe"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "food_cafes_social",
+      "money_rules_bureaucracy"
+    ]
+  },
+  {
+    "id": "supermarket",
+    "name": "Круглосуточный супермаркет",
+    "zone": "city",
+    "time_slots": [
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "grocery_store_aisle, colorful_shelves, shopping_basket, bright_fluorescent_light, anime_background",
+    "connected_to": [
+      "bus_stop",
+      "city_clinic"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "food_cafes_social",
+      "money_rules_bureaucracy"
+    ]
+  },
+  {
+    "id": "city_park",
+    "name": "Городской парк у пруда",
+    "zone": "city",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening"
+    ],
+    "visual_tags": "city_park, pond, weeping_willow, wooden_bench, golden_hour, anime_background",
+    "connected_to": [
+      "downtown_cafe",
+      "botanical_garden"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "food_cafes_social",
+      "money_rules_bureaucracy"
+    ]
+  },
+  {
+    "id": "botanical_garden",
+    "name": "Ботаническая оранжерея",
+    "zone": "city",
+    "time_slots": [
+      "day",
+      "evening"
+    ],
+    "visual_tags": "glass_greenhouse, tropical_plants, sunlight_beams, stone_path, peaceful, anime_background",
+    "connected_to": [
+      "city_park"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "food_cafes_social",
+      "money_rules_bureaucracy"
+    ]
+  },
+  {
+    "id": "cozy_pub",
+    "name": "Студенческий паб рядом с кампусом",
+    "zone": "city",
+    "time_slots": [
+      "evening",
+      "night"
+    ],
+    "visual_tags": "cozy_pub_interior, wooden_bar_counter, neon_signs, warm_amber_lighting, booths, anime_background",
+    "connected_to": [
+      "bus_stop"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "food_cafes_social",
+      "money_rules_bureaucracy"
+    ]
+  },
+  {
+    "id": "beach_boardwalk",
+    "name": "Набережная у пляжа",
+    "zone": "leisure",
+    "time_slots": [
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "beach_boardwalk, palm_trees, ocean_view, ice_cream_stand, sunset_sky, anime_background",
+    "connected_to": [
+      "bus_stop",
+      "sandy_beach",
+      "scenic_lookout",
+      "surf_shack",
+      "farmers_market"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "nature_nz_weather",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "sandy_beach",
+    "name": "Песчаный пляж",
+    "zone": "leisure",
+    "time_slots": [
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "sandy_beach, turquoise_ocean_waves, beach_towels, sunset_or_sunny_sky, anime_background",
+    "connected_to": [
+      "beach_boardwalk",
+      "surf_shack"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "nature_nz_weather",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "hotel_lobby",
+    "name": "Отель научной конференции (лобби / балкон)",
+    "zone": "leisure",
+    "time_slots": [
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "modern_hotel_lounge, panoramic_windows, city_lights_at_night, lounge_chairs, anime_background",
+    "connected_to": [
+      "conference_hall",
+      "train_station_airport"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "nature_nz_weather",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "city_clinic",
+    "name": "Кампусная клиника и аптека",
+    "zone": "city",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening"
+    ],
+    "visual_tags": "bright_modern_clinic, pharmacy_counter, medical_posters, clean_interior, anime_background",
+    "connected_to": [
+      "campus_walkway",
+      "supermarket"
+    ],
+    "register": "neutral",
+    "macro_themes": [
+      "health_sport_body",
+      "problems_decisions_time"
+    ]
+  },
+  {
+    "id": "city_bank_rental",
+    "name": "Банк и офис аренды жилья",
+    "zone": "city",
+    "time_slots": [
+      "morning",
+      "day"
+    ],
+    "visual_tags": "modern_bank_office, wooden_desks, city_street_window, documents, anime_background",
+    "connected_to": [
+      "downtown_cafe",
+      "bus_stop"
+    ],
+    "register": "neutral",
+    "macro_themes": [
+      "money_rules_bureaucracy",
+      "problems_decisions_time"
+    ]
+  },
+  {
+    "id": "train_station_airport",
+    "name": "Вокзал / региональный терминал Kestrel Bay",
+    "zone": "city",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "scenic_train_station, departure_board, distant_snowy_mountains, luggage, anime_background",
+    "connected_to": [
+      "bus_stop",
+      "hotel_lobby"
+    ],
+    "register": "neutral",
+    "macro_themes": [
+      "transport_travel",
+      "problems_decisions_time"
+    ]
+  },
+  {
+    "id": "mountain_trailhead",
+    "name": "Начало горной тропы (Kestrel Ridge)",
+    "zone": "leisure",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening"
+    ],
+    "visual_tags": "new_zealand_pine_forest, misty_mountain_trail, wooden_signpost, snow_peaks_distance, anime_background",
+    "connected_to": [
+      "bus_stop",
+      "ski_lodge",
+      "scenic_lookout"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "nature_nz_weather",
+      "health_sport_body"
+    ]
+  },
+  {
+    "id": "ski_lodge",
+    "name": "Горнолыжный лодж у заснеженных пиков",
+    "zone": "leisure",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening"
+    ],
+    "visual_tags": "cozy_alpine_ski_lodge, fireplace, panoramic_snow_peaks, wooden_beams, hot_cocoa, anime_background",
+    "connected_to": [
+      "mountain_trailhead",
+      "scenic_lookout"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "nature_nz_weather",
+      "food_cafes_social",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "scenic_lookout",
+    "name": "Смотровая площадка (горы и океан)",
+    "zone": "leisure",
+    "time_slots": [
+      "day",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "breathtaking_cliff_overlook, snowy_mountains_left, blue_ocean_bay_right, golden_hour_sunset, anime_background",
+    "connected_to": [
+      "mountain_trailhead",
+      "ski_lodge",
+      "beach_boardwalk"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "nature_nz_weather",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "surf_shack",
+    "name": "Сёрф-школа и прокат на берегу",
+    "zone": "leisure",
+    "time_slots": [
+      "morning",
+      "day",
+      "evening"
+    ],
+    "visual_tags": "weathered_wooden_surf_shack, colorful_surfboards, coastal_breeze, ocean_waves, anime_background",
+    "connected_to": [
+      "sandy_beach",
+      "beach_boardwalk"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "nature_nz_weather",
+      "health_sport_body",
+      "emotions_relationships"
+    ]
+  },
+  {
+    "id": "farmers_market",
+    "name": "Субботний фермерский рынок у набережной",
+    "zone": "leisure",
+    "time_slots": [
+      "morning",
+      "day"
+    ],
+    "visual_tags": "open_air_farmers_market, fresh_produce_stalls, coffee_cart, harbor_background, sunny_breeze, anime_background",
+    "connected_to": [
+      "beach_boardwalk",
+      "downtown_cafe"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "food_cafes_social",
+      "money_rules_bureaucracy",
+      "home_dorm_clothing"
+    ]
+  },
+  {
+    "id": "dorm_bathroom",
+    "name": "Dorm Shared Bathroom",
+    "zone": "dorm",
+    "time_slots": [
+      "morning",
+      "evening",
+      "night"
+    ],
+    "visual_tags": "university_dorm_bathroom, tiled_walls, mirrors, sinks, shower_stalls, foggy_steam, warm_fluorescent_light, leaky_pipe, anime_background",
+    "connected_to": [
+      "dorm_hallway",
+      "dorm_kitchen",
+      "dorm_player_room"
+    ],
+    "register": "casual",
+    "macro_themes": [
+      "home_dorm_clothing",
+      "problems_decisions_time",
+      "emotions_relationships"
+    ]
+  }
+]

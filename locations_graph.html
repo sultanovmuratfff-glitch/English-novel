@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>PhD Novel — Граф 32 локаций</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+  #sidebar {
+    width: 340px;
+    background: #1e293b;
+    border-right: 1px solid #334155;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  h1 { font-size: 18px; color: #f8fafc; }
+  .subtitle { font-size: 12px; color: #94a3b8; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    opacity: 0.9;
+  }
+  .badge.active { border-color: #fff; opacity: 1; }
+  .zone-dorm { background: #6366f1; color: #fff; }
+  .zone-campus { background: #0ea5e9; color: #fff; }
+  .zone-city { background: #f59e0b; color: #0f172a; }
+  .zone-leisure { background: #ec4899; color: #fff; }
+  #details {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  #details .big-icon { font-size: 36px; margin-bottom: 6px; }
+  #details h2 { font-size: 16px; margin-bottom: 4px; color: #f8fafc; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .tag {
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    color: #cbd5e1;
+  }
+  .conn-btn {
+    display: inline-block;
+    margin: 3px 4px 0 0;
+    padding: 3px 8px;
+    background: #334155;
+    border-radius: 6px;
+    font-size: 11px;
+    color: #e2e8f0;
+    cursor: pointer;
+  }
+  .conn-btn:hover { background: #475569; }
+  #canvas-wrap {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+  svg:active { cursor: grabbing; }
+  .edge {
+    stroke: #475569;
+    stroke-width: 1.6;
+    opacity: 0.55;
+    transition: all 0.2s;
+  }
+  .edge.highlight {
+    stroke: #38bdf8;
+    stroke-width: 3;
+    opacity: 1;
+  }
+  .node-group { cursor: pointer; }
+  .node-circle {
+    stroke: #0f172a;
+    stroke-width: 2.5;
+    transition: transform 0.15s, stroke 0.15s;
+  }
+  .node-group.selected .node-circle {
+    stroke: #ffffff;
+    stroke-width: 3.5;
+  }
+  .node-group.dimmed { opacity: 0.22; }
+  .node-label {
+    fill: #e2e8f0;
+    font-size: 11px;
+    font-weight: 500;
+    text-anchor: middle;
+    pointer-events: none;
+    text-shadow: 0 1px 3px #000;
+  }
+  .node-icon {
+    font-size: 20px;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+  .controls {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    display: flex;
+    gap: 8px;
+  }
+  button {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  button:hover { background: #334155; }
+</style>
+</head>
+<body>
+  <div id="sidebar">
+    <div>
+      <h1>🗺️ Граф локаций (32)</h1>
+      <div class="subtitle">Кликни по узлу, чтобы увидеть переходы, время суток и теги для ComfyUI</div>
+    </div>
+    <div class="legend">
+      <span class="badge zone-dorm active" data-zone="dorm">🏠 Общага (9)</span>
+      <span class="badge zone-campus active" data-zone="campus">🎓 Кампус/Лаба (13)</span>
+      <span class="badge zone-city active" data-zone="city">🌆 Город (7)</span>
+      <span class="badge zone-leisure active" data-zone="leisure">🏖️ Отдых (3)</span>
+    </div>
+    <div id="details">
+      <div class="big-icon">🧭</div>
+      <h2>Выбери локацию на графе</h2>
+      <p style="color:#94a3b8; margin-top:6px;">Перетаскивай узлы мышкой, масштабируй колёсиком, фильтруй зоны сверху.</p>
+    </div>
+  </div>
+  <div id="canvas-wrap">
+    <svg id="graph" viewBox="0 0 1200 820"></svg>
+    <div class="controls">
+      <button onclick="resetView()">Сбросить вид</button>
+    </div>
+  </div>
+
+<script>
+const LOCATIONS = [{"id": "dorm_player_room", "name": "Твоя комната в общежитии", "zone": "dorm", "time_slots": ["morning", "day", "evening", "night"], "visual_tags": "university_dorm_room, single_bed, messy_desk, laptop, textbooks, warm_desk_lamp, window_curtains, anime_background", "connected_to": ["dorm_hallway", "dorm_kitchen", "dorm_balcony"], "icon": "🛏️"}, {"id": "dorm_girl_room", "name": "Комната соседки", "zone": "dorm", "time_slots": ["day", "evening", "night"], "visual_tags": "cozy_dorm_room, fairy_lights, plushies_on_bed, posters_on_wall, vanity_mirror, soft_warm_lighting, anime_background", "connected_to": ["dorm_hallway"], "icon": "🎀"}, {"id": "dorm_hallway", "name": "Коридор общежития", "zone": "dorm", "time_slots": ["morning", "day", "evening", "night"], "visual_tags": "dormitory_corridor, wooden_doors, bulletin_board, fluorescent_lights, carpet_floor, anime_background", "connected_to": ["dorm_player_room", "dorm_girl_room", "dorm_kitchen", "dorm_lounge", "dorm_laundry", "dorm_entrance"], "icon": "🚪"}, {"id": "dorm_kitchen", "name": "Общая кухня общаги", "zone": "dorm", "time_slots": ["morning", "day", "evening", "night"], "visual_tags": "shared_dorm_kitchen, stove, refrigerator, coffee_maker, dining_table, mugs, cozy_lighting, anime_background", "connected_to": ["dorm_hallway"], "icon": "🍳"}, {"id": "dorm_lounge", "name": "Комната отдыха / Кинозал общаги", "zone": "dorm", "time_slots": ["day", "evening", "night"], "visual_tags": "dorm_common_room, large_sofa, tv_screen, bean_bags, board_games, dimmed_lights, anime_background", "connected_to": ["dorm_hallway"], "icon": "🛋️"}, {"id": "dorm_laundry", "name": "Прачечная в подвале", "zone": "dorm", "time_slots": ["morning", "day", "evening", "night"], "visual_tags": "basement_laundry_room, washing_machines, laundry_baskets, vending_machine, bright_lights, anime_background", "connected_to": ["dorm_hallway"], "icon": "🧺"}, {"id": "dorm_rooftop", "name": "Крыша общежития", "zone": "dorm", "time_slots": ["day", "evening", "night"], "visual_tags": "building_rooftop, chain_link_fence, city_skyline, sunset_or_night_sky, bench, breeze, anime_background", "connected_to": ["dorm_hallway"], "icon": "🌃"}, {"id": "dorm_balcony", "name": "Общий балкон этажа", "zone": "dorm", "time_slots": ["morning", "evening", "night"], "visual_tags": "dorm_balcony, railing, campus_trees_view, twilight, soft_lights, anime_background", "connected_to": ["dorm_player_room", "dorm_hallway"], "icon": "🌙"}, {"id": "dorm_entrance", "name": "Вход и ресепшен общежития", "zone": "dorm", "time_slots": ["morning", "day", "evening", "night"], "visual_tags": "dormitory_lobby, security_desk, mailboxes, glass_doors, campus_outside, anime_background", "connected_to": ["dorm_hallway", "campus_walkway"], "icon": "🛎️"}, {"id": "campus_walkway", "name": "Главная аллея кампуса", "zone": "campus", "time_slots": ["morning", "day", "evening", "night"], "visual_tags": "university_campus_pathway, autumn_trees, brick_buildings, benches, sunlight_through_leaves, anime_background", "connected_to": ["dorm_entrance", "lab_main", "campus_library", "campus_cafe", "campus_quad", "bus_stop"], "icon": "🍂"}, {"id": "campus_quad", "name": "Центральная лужайка кампуса", "zone": "campus", "time_slots": ["morning", "day", "evening"], "visual_tags": "university_quad, green_lawn, fountain, students_in_distance, historic_clocktower, anime_background", "connected_to": ["campus_walkway", "lecture_hall", "admin_office"], "icon": "⛲"}, {"id": "lab_main", "name": "Основная исследовательская лаборатория", "zone": "campus", "time_slots": ["morning", "day", "evening", "night"], "visual_tags": "university_research_lab, workstations, dual_monitors, whiteboard_with_formulas, lab_equipment, bright_interior, anime_background", "connected_to": ["campus_walkway", "lab_breakroom", "supervisor_office", "server_room"], "icon": "🔬"}, {"id": "lab_breakroom", "name": "Кофе-поинт при лаборатории", "zone": "campus", "time_slots": ["morning", "day", "evening"], "visual_tags": "office_breakroom, espresso_machine, microwave, small_round_table, notice_board, anime_background", "connected_to": ["lab_main"], "icon": "☕"}, {"id": "supervisor_office", "name": "Кабинет научного руководителя", "zone": "campus", "time_slots": ["morning", "day", "evening"], "visual_tags": "professor_office, bookshelves_full_of_books, oak_desk, framed_diplomas, armchair, window_blinds, anime_background", "connected_to": ["lab_main"], "icon": "📜"}, {"id": "server_room", "name": "Серверная / Чистая комната", "zone": "campus", "time_slots": ["day", "evening"], "visual_tags": "server_room, glowing_racks, blue_led_lights, glass_partition, high_tech, anime_background", "connected_to": ["lab_main"], "icon": "🖥️"}, {"id": "campus_library", "name": "Университетская библиотека (тихая зона)", "zone": "campus", "time_slots": ["morning", "day", "evening", "night"], "visual_tags": "grand_university_library, tall_bookshelves, reading_lamps, wooden_tables, quiet_atmosphere, anime_background", "connected_to": ["campus_walkway", "library_study_pod"], "icon": "📚"}, {"id": "library_study_pod", "name": "Переговорка в библиотеке", "zone": "campus", "time_slots": ["day", "evening"], "visual_tags": "glass_study_room, whiteboard, laptops, coffee_cups, cozy_enclosed_space, anime_background", "connected_to": ["campus_library"], "icon": "💡"}, {"id": "lecture_hall", "name": "Большая лекционная аудитория", "zone": "campus", "time_slots": ["morning", "day"], "visual_tags": "university_lecture_hall, tiered_seating, projector_screen, chalkboard, podium, anime_background", "connected_to": ["campus_quad"], "icon": "🎓"}, {"id": "conference_hall", "name": "Конференц-зал / Постерная сессия", "zone": "campus", "time_slots": ["day", "evening"], "visual_tags": "academic_conference_hall, poster_boards, stage, microphone, banner, bright_lights, anime_background", "connected_to": ["campus_quad", "hotel_lobby"], "icon": "🎤"}, {"id": "campus_cafe", "name": "Кафетерий на кампусе", "zone": "campus", "time_slots": ["morning", "day", "evening"], "visual_tags": "campus_coffee_shop, pastry_display, menu_board, wooden_tables, large_windows, warm_atmosphere, anime_background", "connected_to": ["campus_walkway"], "icon": "🥐"}, {"id": "admin_office", "name": "Деканат и отдел грантов", "zone": "campus", "time_slots": ["morning", "day"], "visual_tags": "university_admin_office, reception_counter, filing_cabinets, potted_plant, papers, anime_background", "connected_to": ["campus_quad"], "icon": "🏛️"}, {"id": "campus_gym", "name": "Университетский спортзал и бассейн", "zone": "campus", "time_slots": ["morning", "day", "evening"], "visual_tags": "indoor_gym_or_pool_deck, fitness_equipment, large_windows, clean_modern_interior, anime_background", "connected_to": ["campus_walkway"], "icon": "🏊"}, {"id": "bus_stop", "name": "Автобусная остановка у кампуса", "zone": "city", "time_slots": ["morning", "day", "evening", "night"], "visual_tags": "bus_stop_shelter, street_lights, evening_traffic_blur, bench, anime_background", "connected_to": ["campus_walkway", "downtown_cafe", "supermarket", "beach_boardwalk"], "icon": "🚌"}, {"id": "downtown_cafe", "name": "Уютная кофейня в центре города", "zone": "city", "time_slots": ["day", "evening"], "visual_tags": "aesthetic_city_cafe, brick_wall, pendant_lights, latte_art, rain_or_sunlight_window, anime_background", "connected_to": ["bus_stop", "city_bookstore", "city_park"], "icon": "🧋"}, {"id": "city_bookstore", "name": "Независимый книжный магазин", "zone": "city", "time_slots": ["day", "evening"], "visual_tags": "cozy_indie_bookstore, wooden_shelves, warm_lamps, ladder, stacks_of_books, anime_background", "connected_to": ["downtown_cafe"], "icon": "📖"}, {"id": "supermarket", "name": "Круглосуточный супермаркет", "zone": "city", "time_slots": ["day", "evening", "night"], "visual_tags": "grocery_store_aisle, colorful_shelves, shopping_basket, bright_fluorescent_light, anime_background", "connected_to": ["bus_stop"], "icon": "🛒"}, {"id": "city_park", "name": "Городской парк у пруда", "zone": "city", "time_slots": ["morning", "day", "evening"], "visual_tags": "city_park, pond, weeping_willow, wooden_bench, golden_hour, anime_background", "connected_to": ["downtown_cafe", "botanical_garden"], "icon": "🌳"}, {"id": "botanical_garden", "name": "Ботаническая оранжерея", "zone": "city", "time_slots": ["day", "evening"], "visual_tags": "glass_greenhouse, tropical_plants, sunlight_beams, stone_path, peaceful, anime_background", "connected_to": ["city_park"], "icon": "🌿"}, {"id": "cozy_pub", "name": "Студенческий паб рядом с кампусом", "zone": "city", "time_slots": ["evening", "night"], "visual_tags": "cozy_pub_interior, wooden_bar_counter, neon_signs, warm_amber_lighting, booths, anime_background", "connected_to": ["bus_stop"], "icon": "🍻"}, {"id": "beach_boardwalk", "name": "Набережная у пляжа", "zone": "leisure", "time_slots": ["day", "evening", "night"], "visual_tags": "beach_boardwalk, palm_trees, ocean_view, ice_cream_stand, sunset_sky, anime_background", "connected_to": ["bus_stop", "sandy_beach"], "icon": "🌴"}, {"id": "sandy_beach", "name": "Песчаный пляж", "zone": "leisure", "time_slots": ["day", "evening", "night"], "visual_tags": "sandy_beach, turquoise_ocean_waves, beach_towels, sunset_or_sunny_sky, anime_background", "connected_to": ["beach_boardwalk"], "icon": "🏖️"}, {"id": "hotel_lobby", "name": "Отель научной конференции (лобби / балкон)", "zone": "leisure", "time_slots": ["day", "evening", "night"], "visual_tags": "modern_hotel_lounge, panoramic_windows, city_lights_at_night, lounge_chairs, anime_background", "connected_to": ["conference_hall"], "icon": "🏨"}];
+
+const ZONE_COLORS = {
+  dorm: "#6366f1",
+  campus: "#0ea5e9",
+  city: "#f59e0b",
+  leisure: "#ec4899"
+};
+
+const ZONE_CENTERS = {
+  dorm: { x: 260, y: 260 },
+  campus: { x: 640, y: 360 },
+  city: { x: 930, y: 250 },
+  leisure: { x: 950, y: 610 }
+};
+
+const locMap = Object.fromEntries(LOCATIONS.map(l => [l.id, l]));
+const nodes = LOCATIONS.map((l, i) => {
+  const c = ZONE_CENTERS[l.zone];
+  const angle = (i * 1.7);
+  const r = 60 + (i % 4) * 35;
+  return {
+    ...l,
+    x: c.x + Math.cos(angle) * r,
+    y: c.y + Math.sin(angle) * r,
+    vx: 0,
+    vy: 0
+  };
+});
+const nodeMap = Object.fromEntries(nodes.map(n => [n.id, n]));
+
+const edges = [];
+const seen = new Set();
+nodes.forEach(n => {
+  n.connected_to.forEach(t => {
+    const key = [n.id, t].sort().join("--");
+    if (!seen.has(key) && nodeMap[t]) {
+      seen.add(key);
+      edges.push({ source: nodeMap[n.id], target: nodeMap[t] });
+    }
+  });
+});
+
+// Run deterministic force layout
+for (let step = 0; step < 260; step++) {
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i], b = nodes[j];
+      let dx = b.x - a.x, dy = b.y - a.y;
+      let dist = Math.hypot(dx, dy) || 1;
+      if (dist < 160) {
+        const f = (160 - dist) * 0.04;
+        dx /= dist; dy /= dist;
+        a.x -= dx * f; a.y -= dy * f;
+        b.x += dx * f; b.y += dy * f;
+      }
+    }
+  }
+  edges.forEach(e => {
+    let dx = e.target.x - e.source.x, dy = e.target.y - e.source.y;
+    let dist = Math.hypot(dx, dy) || 1;
+    const f = (dist - 120) * 0.025;
+    dx /= dist; dy /= dist;
+    e.source.x += dx * f; e.source.y += dy * f;
+    e.target.x -= dx * f; e.target.y -= dy * f;
+  });
+  nodes.forEach(n => {
+    const c = ZONE_CENTERS[n.zone];
+    n.x += (c.x - n.x) * 0.015;
+    n.y += (c.y - n.y) * 0.015;
+    n.x = Math.max(70, Math.min(1130, n.x));
+    n.y = Math.max(60, Math.min(760, n.y));
+  });
+}
+
+const svg = document.getElementById("graph");
+const NS = "http://www.w3.org/2000/svg";
+const rootG = document.createElementNS(NS, "g");
+svg.appendChild(rootG);
+
+const edgeEls = edges.map(e => {
+  const line = document.createElementNS(NS, "line");
+  line.setAttribute("class", "edge");
+  line.setAttribute("x1", e.source.x);
+  line.setAttribute("y1", e.source.y);
+  line.setAttribute("x2", e.target.x);
+  line.setAttribute("y2", e.target.y);
+  rootG.appendChild(line);
+  return { el: line, data: e };
+});
+
+let selectedId = null;
+const activeZones = new Set(["dorm", "campus", "city", "leisure"]);
+
+const nodeEls = nodes.map(n => {
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "node-group");
+  g.setAttribute("transform", `translate(${n.x},${n.y})`);
+
+  const c = document.createElementNS(NS, "circle");
+  c.setAttribute("class", "node-circle");
+  c.setAttribute("r", 23);
+  c.setAttribute("fill", ZONE_COLORS[n.zone]);
+
+  const icon = document.createElementNS(NS, "text");
+  icon.setAttribute("class", "node-icon");
+  icon.textContent = n.icon;
+
+  const label = document.createElementNS(NS, "text");
+  label.setAttribute("class", "node-label");
+  label.setAttribute("y", 36);
+  label.textContent = n.name.length > 22 ? n.name.slice(0, 20) + "…" : n.name;
+
+  g.appendChild(c);
+  g.appendChild(icon);
+  g.appendChild(label);
+  rootG.appendChild(g);
+
+  g.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    selectNode(n.id);
+  });
+  return { el: g, data: n };
+});
+
+function selectNode(id) {
+  selectedId = id;
+  const n = nodeMap[id];
+  const neighbors = new Set([id, ...n.connected_to]);
+
+  nodeEls.forEach(({ el, data }) => {
+    el.classList.toggle("selected", data.id === id);
+    el.classList.toggle("dimmed", !neighbors.has(data.id) || !activeZones.has(data.zone));
+  });
+
+  edgeEls.forEach(({ el, data }) => {
+    const isAdj = data.source.id === id || data.target.id === id;
+    el.classList.toggle("highlight", isAdj);
+    el.style.opacity = isAdj ? 1 : 0.12;
+  });
+
+  const connsHtml = n.connected_to.map(cid => {
+    const cn = nodeMap[cid];
+    return `<span class="conn-btn" onclick="selectNode('${cid}')">${cn.icon} ${cn.name}</span>`;
+  }).join("");
+
+  const slotsHtml = n.time_slots.map(t => `<span class="tag">🕒 ${t}</span>`).join("");
+  const tagsHtml = n.visual_tags.split(",").map(t => `<span class="tag">${t.trim()}</span>`).join("");
+
+  document.getElementById("details").innerHTML = `
+    <div class="big-icon">${n.icon}</div>
+    <h2>${n.name}</h2>
+    <div style="color:#94a3b8; font-size:12px;">ID: <code>${n.id}</code> • Зона: <b>${n.zone}</b></div>
+    <div style="margin-top:10px; font-weight:600;">Время суток:</div>
+    <div class="tag-list">${slotsHtml}</div>
+    <div style="margin-top:10px; font-weight:600;">Куда можно перейти (${n.connected_to.length}):</div>
+    <div>${connsHtml}</div>
+    <div style="margin-top:10px; font-weight:600;">Теги для ComfyUI:</div>
+    <div class="tag-list">${tagsHtml}</div>
+  `;
+}
+
+svg.addEventListener("click", () => {
+  selectedId = null;
+  nodeEls.forEach(({ el, data }) => {
+    el.classList.remove("selected");
+    el.classList.toggle("dimmed", !activeZones.has(data.zone));
+  });
+  edgeEls.forEach(({ el }) => {
+    el.classList.remove("highlight");
+    el.style.opacity = 0.55;
+  });
+});
+
+document.querySelectorAll(".badge").forEach(b => {
+  b.addEventListener("click", () => {
+    const z = b.dataset.zone;
+    if (activeZones.has(z)) { activeZones.delete(z); b.classList.remove("active"); }
+    else { activeZones.add(z); b.classList.add("active"); }
+    nodeEls.forEach(({ el, data }) => {
+      el.classList.toggle("dimmed", !activeZones.has(data.zone));
+    });
+  });
+});
+
+// Pan & Zoom
+let tx = 0, ty = 0, scale = 1, dragging = false, sx = 0, sy = 0;
+function applyTransform() {
+  rootG.setAttribute("transform", `translate(${tx},${ty}) scale(${scale})`);
+}
+function resetView() { tx = 0; ty = 0; scale = 1; applyTransform(); }
+svg.addEventListener("mousedown", e => { dragging = true; sx = e.clientX - tx; sy = e.clientY - ty; });
+window.addEventListener("mousemove", e => { if (dragging) { tx = e.clientX - sx; ty = e.clientY - sy; applyTransform(); } });
+window.addEventListener("mouseup", () => { dragging = false; });
+svg.addEventListener("wheel", e => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.1 : 0.9;
+  scale = Math.max(0.4, Math.min(2.5, scale * factor));
+  applyTransform();
+}, { passive: false });
+</script>
+</body>
+</html>

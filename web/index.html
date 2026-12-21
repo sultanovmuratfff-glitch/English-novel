@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kestrel Bay</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="track-lab">
+  <!-- Fullscreen Ren'Py Stage -->
+  <div class="vn-screen" id="vnScreen">
+    <div class="vn-bg" id="vnBg"></div>
+    <div class="vn-tint"></div>
+
+    <!-- Minimal Corner Date/Scene Indicator -->
+    <div class="vn-corner" id="cornerBadge">Week 1 · Day 1 · Morning · Lab</div>
+
+    <!-- Multi-Character Sprite Stage (1-3 sprites, Ren'Py style) -->
+    <div class="vn-sprites" id="vnSprites"></div>
+
+    <!-- Centered Ren'Py Choice Stack (4-5 beats per scene) -->
+    <div class="vn-choices hidden" id="vnChoices"></div>
+
+    <!-- Bottom Ren'Py Dialogue Box -->
+    <div class="vn-dialogue" id="vnDialogueBox">
+      <div class="vn-speaker" id="speakerName"></div>
+      <div class="vn-text" id="npcLine">Loading...</div>
+
+      <!-- Compact Inline Composer (shown on the 1 composed beat per location) -->
+      <div class="vn-compose hidden" id="composeStrip">
+        <div class="compose-targets" id="composeTargets"></div>
+        <div class="compose-hint hidden" id="composeHint"></div>
+        <div class="compose-row">
+          <textarea
+            id="replyInput"
+            rows="2"
+            placeholder="Write your line in English... (Cmd/Ctrl + Enter)"
+          ></textarea>
+          <button type="button" class="compose-send" id="submitBtn">Send</button>
+        </div>
+        <div class="compose-feedback hidden" id="judgeBox">
+          <div class="judge-msg" id="judgeMsg"></div>
+          <div class="judge-recast hidden" id="judgeRecast"></div>
+          <div class="judge-next hidden" id="judgeNextRow">
+            <button type="button" class="mini-btn" id="saveQuoteBtn">Save line</button>
+            <button type="button" class="mini-btn primary" id="continueBtn">Continue ▸</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Continue Indicator (after followUp on compose beat) -->
+      <div class="vn-continue hidden" id="continueIndicator">
+        <button type="button" class="continue-btn" id="nextBeatBtn">Continue ▸</button>
+      </div>
+
+      <!-- Minimal Ren'Py Quick Menu -->
+      <div class="quick-menu">
+        <button type="button" class="qm-btn" id="openLogBtn">Log</button>
+        <button type="button" class="qm-btn" id="openNotebookBtn">Notebook</button>
+        <button type="button" class="qm-btn" id="fullscreenBtn">Fullscreen</button>
+      </div>
+    </div>
+
+    <!-- Click-to-Lookup Popover (Cambridge Dictionary + Add to list) -->
+    <div class="gloss-popover hidden" id="glossPopover" role="dialog" aria-label="Word lookup">
+      <div class="gloss-head">
+        <span class="gloss-word" id="glossWord">—</span>
+        <button type="button" class="gloss-close" id="glossCloseBtn" aria-label="Close">×</button>
+      </div>
+      <div class="gloss-def hidden" id="glossDef"></div>
+      <div class="gloss-actions">
+        <a class="gloss-link" id="glossDictLink" href="#" target="_blank" rel="noopener noreferrer">
+          Cambridge Dictionary ↗
+        </a>
+        <button type="button" class="gloss-save" id="glossSaveBtn">+ Add to list</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Scene Log Modal -->
+  <div class="modal hidden" id="logModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Scene Log</h2>
+        <button type="button" class="mini-btn" data-close="logModal">Close</button>
+      </div>
+      <div class="log-list" id="logList"></div>
+    </div>
+  </div>
+
+  <!-- Minimal Notebook Modal (3 tabs) -->
+  <div class="modal hidden" id="notebookModal">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h2>Notebook</h2>
+        <button type="button" class="mini-btn" data-close="notebookModal">Close</button>
+      </div>
+      <div class="nb-tabs">
+        <button type="button" class="nb-tab active" data-nb-tab="words">Words</button>
+        <button type="button" class="nb-tab" data-nb-tab="schedule">Schedule</button>
+        <button type="button" class="nb-tab" data-nb-tab="saved">Saved Lines</button>
+      </div>
+      <div class="nb-body" id="notebookContent"></div>
+      <div class="nb-footer">
+        <button type="button" class="mini-btn" id="exportSaveBtn">Export JSON</button>
+        <label class="mini-btn file-label">
+          Import JSON
+          <input type="file" id="importSaveInput" accept="application/json" hidden />
+        </label>
+        <button type="button" class="mini-btn danger" id="resetSaveBtn">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- End-of-Day Essay Overlay -->
+  <div class="modal hidden" id="essayModal">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h2 id="essayTitle">End of Day Essay</h2>
+      </div>
+      <p class="week-sub" id="essayPrompt">Write a short essay describing your day and what you look forward to next. Try to use these review words naturally.</p>
+      <div class="compose-targets" id="essayTargets"></div>
+      <textarea
+        id="essayInput"
+        class="essay-textarea"
+        rows="6"
+        placeholder="Today I started in the lab... Tomorrow I look forward to..."
+      ></textarea>
+      <div class="compose-feedback hidden" id="essayJudgeBox">
+        <div class="judge-msg" id="essayJudgeMsg"></div>
+        <div class="judge-recast hidden" id="essayJudgeRecast"></div>
+      </div>
+      <div class="essay-actions">
+        <button type="button" class="mini-btn" id="essaySkipBtn">Skip</button>
+        <button type="button" class="mini-btn primary" id="essayCheckBtn">Check Essay</button>
+        <button type="button" class="mini-btn primary hidden" id="essayContinueBtn">Continue ▸</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiet Week Complete Overlay (after Day 5) -->
+  <div class="modal hidden" id="weekEndOverlay">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h2 id="weekEndTitle">Week 1 Complete</h2>
+      </div>
+      <p class="week-sub" id="weekEndSub">You worked through 20 new words across 5 days. They will return in upcoming weeks according to your memory curve.</p>
+      <div class="word-list-grid" id="weekEndWords"></div>
+      <div class="week-actions">
+        <button type="button" class="mini-btn primary" id="nextWeekBtn">Start Next Week ▸</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,914 @@
+[
+  {
+    "id": "chloe_miller",
+    "name": "Chloe Miller",
+    "role": "Соседка по этажу (магистрантка дизайна)",
+    "category": "romance",
+    "romanceable": true,
+    "personality": "Игривая, тёплая, любит поздние разговоры на кухне и кино в кровати, легко смущается от искренних комплиментов.",
+    "english_style": "Casual American English, idioms, cozy slang (B1-B2)",
+    "visual_tags": "1girl, solo, honey_blonde_hair, messy_bun, hazel_eyes, freckles, cute_smile",
+    "outfits": {
+      "casual": "oversized_pastel_sweater, denim_shorts",
+      "dorm_evening": "oversized_white_t-shirt, cotton_shorts, bare_legs",
+      "date": "short_floral_sundress, cardigan",
+      "beach": "pastel_bikini, sheer_coverup",
+      "intimate_pg16": "cute_lace_bralette, cotton_panties, messy_hair"
+    },
+    "default_locations": [
+      "dorm_hallway",
+      "dorm_kitchen",
+      "dorm_girl_room",
+      "dorm_lounge",
+      "sandy_beach"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "hana_sato",
+    "name": "Hana Sato",
+    "role": "Коллега-PhD в той же лаборатории (численные методы)",
+    "category": "romance",
+    "romanceable": true,
+    "personality": "Сдержанная перфекционистка днём, но тайно любит сладкое, аниме и ночные прогулки по крыше после дедлайнов.",
+    "english_style": "Polite, precise academic English that softens into casual speech at night (B2-C1)",
+    "visual_tags": "1girl, solo, dark_navy_hair, hime_cut, glasses, dark_eyes, slender",
+    "outfits": {
+      "lab": "white_lab_coat, blouse, pencil_skirt, glasses",
+      "casual": "knit_vest, pleated_skirt",
+      "dorm_evening": "long_sleeveless_nightshirt, glasses_off",
+      "date": "elegant_short_black_dress",
+      "beach": "navy_one_piece_swimsuit"
+    },
+    "default_locations": [
+      "lab_main",
+      "lab_breakroom",
+      "campus_library",
+      "dorm_rooftop",
+      "scenic_lookout",
+      "mountain_trailhead"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "sofia_garcia",
+    "name": "Sofia Garcia",
+    "role": "Соседка из Испании (PhD по биоинформатике)",
+    "category": "romance",
+    "romanceable": true,
+    "personality": "Энергичная, прямолинейная, обожает готовить паэлью на общей кухне, танцевать и вытаскивать тебя на пляж.",
+    "english_style": "Expressive, emotional, lively conversational English (B1-B2)",
+    "visual_tags": "1girl, solo, wavy_dark_brown_hair, tan_skin, amber_eyes, hoop_earrings",
+    "outfits": {
+      "casual": "crop_top, high_waisted_jeans",
+      "dorm_evening": "red_tank_top, short_sleep_shorts",
+      "date": "off_shoulder_short_red_dress",
+      "beach": "red_two_piece_bikini, sunglasses",
+      "intimate_pg16": "burgundy_lingerie_set, wavy_hair"
+    },
+    "default_locations": [
+      "dorm_kitchen",
+      "cozy_pub",
+      "sandy_beach",
+      "beach_boardwalk"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "emma_lindqvist",
+    "name": "Emma Lindqvist",
+    "role": "Студентка по обмену из Швеции (архитектура)",
+    "category": "romance",
+    "romanceable": true,
+    "personality": "Спокойная, интеллектуальная, любит скандинавский минимализм, оранжереи и глубокие беседы о будущем.",
+    "english_style": "Clear, melodic, thoughtful English with rich vocabulary (B2-C1)",
+    "visual_tags": "1girl, solo, platinum_blonde_hair, braid, ice_blue_eyes, tall",
+    "outfits": {
+      "casual": "beige_trench_coat, turtleneck, jeans",
+      "dorm_evening": "soft_grey_t-shirt, leggings",
+      "date": "minimalist_white_short_dress",
+      "beach": "sky_blue_bikini"
+    },
+    "default_locations": [
+      "botanical_garden",
+      "city_bookstore",
+      "downtown_cafe",
+      "dorm_balcony"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "maya_patel",
+    "name": "Maya Patel",
+    "role": "Постдок в соседней лаборатории (ML и статистика)",
+    "category": "romance",
+    "romanceable": true,
+    "personality": "Уверенная, саркастичная менторша, которая сначала подкалывает тебя за ошибки в коде, а потом зовёт на кофе.",
+    "english_style": "Sharp, witty, fast-paced academic & tech English (C1)",
+    "visual_tags": "1girl, solo, long_black_hair, warm_brown_skin, dark_eyes, mole_under_eye",
+    "outfits": {
+      "lab": "blazer, white_shirt, dark_trousers",
+      "casual": "leather_jacket, fitted_top, jeans",
+      "dorm_evening": "oversized_university_hoodie, shorts",
+      "date": "emerald_wrap_dress"
+    },
+    "default_locations": [
+      "lab_main",
+      "server_room",
+      "downtown_cafe",
+      "conference_hall",
+      "farmers_market"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "zoe_chen",
+    "name": "Zoe Chen",
+    "role": "Геймерша и соседка через две двери (CS / программирование)",
+    "category": "romance",
+    "romanceable": true,
+    "personality": "Ночная сова, пьёт энергетики, чинит чужие ноутбуки за пиццу и обожает кооперативные игры до 3 ночи.",
+    "english_style": "Fast, meme-savvy, informal campus English (B1-B2)",
+    "visual_tags": "1girl, solo, short_purple_dyed_hair, cat_ear_headphones, violet_eyes",
+    "outfits": {
+      "casual": "graphic_band_t-shirt, cargo_pants, hoodie",
+      "dorm_evening": "oversized_black_t-shirt, striped_thigh_highs",
+      "date": "pleated_skirt, cropped_jacket",
+      "beach": "sporty_black_swimsuit"
+    },
+    "default_locations": [
+      "dorm_lounge",
+      "dorm_player_room",
+      "supermarket",
+      "lab_breakroom",
+      "library_study_pod",
+      "farmers_market"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "claire_dubois",
+    "name": "Claire Dubois",
+    "role": "Аспирантка-литературовед из Франции",
+    "category": "romance",
+    "romanceable": true,
+    "personality": "Романтичная, слегка драматичная, пьёт эспрессо в независимых книжных и пишет стихи на полях.",
+    "english_style": "Poetic, expressive, slightly formal vocabulary (B2-C1)",
+    "visual_tags": "1girl, solo, chestnut_bob_hair, beret, green_eyes, soft_lips",
+    "outfits": {
+      "casual": "striped_shirt, midi_skirt, beret",
+      "dorm_evening": "silk_camisole_top, sleep_shorts",
+      "date": "vintage_short_dress, heels",
+      "beach": "retro_polka_dot_swimsuit"
+    },
+    "default_locations": [
+      "city_bookstore",
+      "campus_library",
+      "downtown_cafe",
+      "city_park"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "nina_kowalski",
+    "name": "Nina Kowalski",
+    "role": "Пловчиха из сборной универа и соседка по общаге",
+    "category": "romance",
+    "romanceable": true,
+    "personality": "Жизнерадостная, спортивная, обожает утренние пробежки, пляжный волейбол и здоровые завтраки.",
+    "english_style": "Energetic, straightforward, encouraging English (B1-B2)",
+    "visual_tags": "1girl, solo, sporty_ponytail, light_brown_hair, athletic_build, blue_eyes",
+    "outfits": {
+      "casual": "sports_bra, zip_hoodie, leggings",
+      "dorm_evening": "fitted_tank_top, cotton_shorts",
+      "date": "fitted_short_denim_dress",
+      "beach": "sporty_teal_bikini"
+    },
+    "default_locations": [
+      "campus_gym",
+      "sandy_beach",
+      "beach_boardwalk",
+      "dorm_kitchen"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "aria_kim",
+    "name": "Aria Kim",
+    "role": "Староста этажа в общежитии (RA)",
+    "category": "romance",
+    "romanceable": true,
+    "personality": "С виду строгая блюстительница правил тишины, но сама тайком нарушает их ради тебя после отбоя.",
+    "english_style": "Structured, polite, authoritative yet playful one-on-one (B2)",
+    "visual_tags": "1girl, solo, sleek_black_hair, hair_clip, sharp_brown_eyes, neat_appearance",
+    "outfits": {
+      "casual": "cardigan, blouse, plaid_skirt",
+      "dorm_evening": "pink_cotton_pajama_shirt, shorts",
+      "date": "pastel_mini_dress",
+      "beach": "white_bikini, sun_hat"
+    },
+    "default_locations": [
+      "dorm_hallway",
+      "dorm_entrance",
+      "dorm_laundry",
+      "campus_cafe"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "elena_rossi",
+    "name": "Elena Rossi",
+    "role": "Приглашённая исследовательница из Милана (оптимизация)",
+    "category": "romance",
+    "romanceable": true,
+    "personality": "Харизматичная, стильная, обожает научные споры в пабе и ночные виды с балкона отеля на конференции.",
+    "english_style": "Confident, persuasive, conference-ready English (C1)",
+    "visual_tags": "1girl, solo, auburn_wavy_hair, emerald_eyes, stylish_makeup",
+    "outfits": {
+      "conference": "tailored_cream_blazer, silk_blouse, skirt",
+      "casual": "silk_scarf, fitted_sweater, trousers",
+      "date": "chic_short_cocktail_dress",
+      "beach": "black_designer_bikini"
+    },
+    "default_locations": [
+      "conference_hall",
+      "hotel_lobby",
+      "cozy_pub",
+      "downtown_cafe",
+      "scenic_lookout",
+      "ski_lodge"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "rachel_bennett",
+    "name": "Rachel Bennett",
+    "role": "Ассистентка преподавателя (TA) и фотограф",
+    "category": "romance",
+    "romanceable": true,
+    "personality": "Творческая, наблюдательная, носит с собой плёночный фотоаппарат и ловит красивые кадры на закате.",
+    "english_style": "Warm, descriptive, conversational American English (B2)",
+    "visual_tags": "1girl, solo, curly_ginger_hair, freckles, green_eyes, camera_strap",
+    "outfits": {
+      "casual": "denim_overalls, striped_tee",
+      "dorm_evening": "loose_flannel_shirt, underwear_shorts",
+      "date": "mustard_short_dress",
+      "beach": "olive_green_bikini"
+    },
+    "default_locations": [
+      "campus_quad",
+      "city_park",
+      "beach_boardwalk",
+      "dorm_rooftop"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "tessa_morgan",
+    "name": "Tessa Morgan",
+    "role": "Бариста в уютной кофейне в центре",
+    "category": "romance",
+    "romanceable": true,
+    "personality": "Остроумная, рисует сердечки на твоём латте и подкармливает круассанами перед экзаменами.",
+    "english_style": "Friendly, fast service-industry slang & warm banter (B1-B2)",
+    "visual_tags": "1girl, solo, caramel_hair, messy_half_up_bun, brown_eyes, apron",
+    "outfits": {
+      "work": "coffee_shop_apron, white_tee, jeans",
+      "casual": "cropped_sweater, mini_skirt",
+      "dorm_evening": "oversized_sweatshirt, boyshorts",
+      "beach": "coral_bikini"
+    },
+    "default_locations": [
+      "downtown_cafe",
+      "bus_stop",
+      "city_park",
+      "sandy_beach"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "liam_foster",
+    "name": "Liam Foster",
+    "role": "Сосед по этажу и капитан дебатного клуба",
+    "category": "campus_npc",
+    "romanceable": false,
+    "personality": "Обаятельный, любит интеллектуальные споры, пиво в пабе и вечерние гитарные посиделки на крыше.",
+    "english_style": "Articulate, persuasive, humorous British-American mix (B2-C1)",
+    "visual_tags": "1boy, solo, tousled_brown_hair, green_eyes, friendly_smirk",
+    "outfits": {
+      "casual": "oxford_shirt, rolled_sleeves, chinos",
+      "dorm_evening": "grey_t-shirt, sweatpants",
+      "beach": "board_shorts, unbuttoned_linen_shirt"
+    },
+    "default_locations": [
+      "dorm_rooftop",
+      "cozy_pub",
+      "campus_quad",
+      "sandy_beach"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "julian_vance",
+    "name": "Julian Vance",
+    "role": "Старший PhD-студент из соседней группы",
+    "category": "academic",
+    "romanceable": false,
+    "personality": "Спокойный, загадочный, помогает выжить на первом году PhD и варит лучший фильтр-кофе в лабе.",
+    "english_style": "Calm, concise, dry humor (C1)",
+    "visual_tags": "1boy, solo, dark_hair, neat_stubble, dark_eyes, turtleneck",
+    "outfits": {
+      "lab": "black_turtleneck, glasses, slacks",
+      "dorm_evening": "henley_shirt, jeans",
+      "beach": "navy_swim_trunks"
+    },
+    "default_locations": [
+      "lab_breakroom",
+      "campus_library",
+      "cozy_pub",
+      "dorm_balcony"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "prof_arthur_pendleton",
+    "name": "Prof. Arthur Pendleton",
+    "role": "Твой научный руководитель (PI, прикладная математика)",
+    "category": "academic",
+    "romanceable": false,
+    "personality": "Требовательный, но справедливый профессор старой школы; ненавидит «воду» в статьях, но искренне гордится успехами.",
+    "english_style": "Formal American academic English, razor-sharp precision, high-level nuance (C1-C2)",
+    "visual_tags": "1boy, mature_male, silver_hair, beard, tweed_jacket, glasses",
+    "outfits": {
+      "work": "tweed_blazer, tie, vest, glasses"
+    },
+    "default_locations": [
+      "supervisor_office",
+      "lab_main",
+      "conference_hall"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "dr_evelyn_shaw",
+    "name": "Dr. Evelyn Shaw",
+    "role": "Глава соседней лаборатории и рецензент",
+    "category": "academic",
+    "romanceable": false,
+    "personality": "Острая на язык, задаёт самые каверзные вопросы на семинарах, но уважает аргументированную защиту.",
+    "english_style": "Crisp, analytical, critical academic English (C1)",
+    "visual_tags": "1girl, mature_female, blonde_updo, sharp_glasses, pearl_earrings",
+    "outfits": {
+      "work": "navy_business_suit, white_blouse"
+    },
+    "default_locations": [
+      "lecture_hall",
+      "conference_hall",
+      "lab_main"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "marcus_chen",
+    "name": "Marcus Chen",
+    "role": "Конкурент-PhD в гонке за публикацией",
+    "category": "academic",
+    "romanceable": false,
+    "personality": "Амбициозный, вечно хвастается своими метриками и грантами, но в критический момент может помочь.",
+    "english_style": "Competitive, buzzword-heavy research English (B2-C1)",
+    "visual_tags": "1boy, solo, neat_black_hair, rectangular_glasses, confident_expression",
+    "outfits": {
+      "work": "polo_shirt, university_lanyard, slacks"
+    },
+    "default_locations": [
+      "lab_main",
+      "server_room",
+      "conference_hall",
+      "campus_cafe"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "dr_samir_nair",
+    "name": "Dr. Samir Nair",
+    "role": "Ведущий постдок (неформальный ментор по стохастике и коду)",
+    "category": "academic",
+    "romanceable": false,
+    "personality": "Добродушный, вечно невыспавшийся гений статистики, спасает твой эксперимент в 2 часа ночи.",
+    "english_style": "Clear, supportive technical English (B2-C1)",
+    "visual_tags": "1boy, solo, curly_dark_hair, dark_circles_under_eyes, coffee_mug",
+    "outfits": {
+      "work": "crumpled_shirt, cardigan, jeans"
+    },
+    "default_locations": [
+      "lab_main",
+      "lab_breakroom",
+      "server_room",
+      "cozy_pub"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "prof_linda_cho",
+    "name": "Prof. Linda Cho",
+    "role": "Декан аспирантуры",
+    "category": "academic",
+    "romanceable": false,
+    "personality": "Бюрократичная, но внимательная; следит за твоими кредитами, визой, стипендией и отчётами.",
+    "english_style": "Official administrative & polite university English (B2-C1)",
+    "visual_tags": "1girl, mature_female, short_black_hair, tailored_suit, warm_smile",
+    "outfits": {
+      "work": "burgundy_blazer, white_blouse"
+    },
+    "default_locations": [
+      "admin_office",
+      "campus_quad"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "oliver_wright",
+    "name": "Oliver Wright",
+    "role": "Сисадмин и инженер HPC-кластера",
+    "category": "academic",
+    "romanceable": false,
+    "personality": "Циничный технарь, который обожает порядок; просит объяснить задачу чётко, прежде чем выдать доступ к GPU.",
+    "english_style": "Technical IT jargon, concise requests (B2)",
+    "visual_tags": "1boy, solo, ponytail, goatee, tech_t-shirt, badge",
+    "outfits": {
+      "work": "black_t-shirt, cargo_shorts, hoodie"
+    },
+    "default_locations": [
+      "server_room",
+      "lab_breakroom"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "beatrice_cole",
+    "name": "Beatrice Cole",
+    "role": "Главный библиотекарь научного зала",
+    "category": "academic",
+    "romanceable": false,
+    "personality": "Хранительница редких архивов, говорит шёпотом, но знает любую базу данных лучше поисковика.",
+    "english_style": "Refined, quiet, precise English (B2-C1)",
+    "visual_tags": "1girl, mature_female, silver_streaked_bun, reading_glasses_on_chain",
+    "outfits": {
+      "work": "olive_cardigan, long_skirt"
+    },
+    "default_locations": [
+      "campus_library",
+      "library_study_pod"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "derek_vance",
+    "name": "Derek Vance",
+    "role": "Координатор грантового отдела",
+    "category": "academic",
+    "romanceable": false,
+    "personality": "Постоянно требует сметы, обоснования поездок и чеки, но может одобрить трэвел-грант на конференцию.",
+    "english_style": "Formal business & financial English (B2-C1)",
+    "visual_tags": "1boy, solo, slicked_back_hair, suit_and_tie, clipboard",
+    "outfits": {
+      "work": "grey_business_suit, blue_tie"
+    },
+    "default_locations": [
+      "admin_office",
+      "campus_cafe"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "kevin_park",
+    "name": "Kevin Park",
+    "role": "Магистрант-практикант (помогаешь ему с проектом)",
+    "category": "academic",
+    "romanceable": false,
+    "personality": "Энтузиаст, но постоянно путается в методике и задаёт наивные вопросы — ты учишься объяснять сложные вещи просто.",
+    "english_style": "Simple, enthusiastic student English (B1)",
+    "visual_tags": "1boy, young_male, messy_black_hair, hoodie, backpack",
+    "outfits": {
+      "work": "university_hoodie, jeans, sneakers"
+    },
+    "default_locations": [
+      "lab_main",
+      "library_study_pod",
+      "lecture_hall"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "dr_helena_keller",
+    "name": "Dr. Helena Keller",
+    "role": "Ключевой спикер конференции (Keynote)",
+    "category": "academic",
+    "romanceable": false,
+    "personality": "Звезда науки, окружённая толпой; у тебя есть всего 2 минуты у кофе-брейка, чтобы завязать нетворкинг.",
+    "english_style": "High-level visionary academic English (C1-C2)",
+    "visual_tags": "1girl, mature_female, silver_bob_hair, elegant_glasses, scarf",
+    "outfits": {
+      "work": "black_blazer, statement_necklace"
+    },
+    "default_locations": [
+      "conference_hall",
+      "hotel_lobby"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "prof_robert_hayes",
+    "name": "Prof. Robert Hayes",
+    "role": "Преподаватель курса академического письма",
+    "category": "academic",
+    "romanceable": false,
+    "personality": "Обожает грамматику и структуру аргументов, разбирает твои эссе и мотивирует писать яснее.",
+    "english_style": "Exemplary, clear, pedagogical English (C1)",
+    "visual_tags": "1boy, mature_male, sweater_vest, bow_tie, kind_eyes",
+    "outfits": {
+      "work": "argyle_sweater_vest, button_down_shirt"
+    },
+    "default_locations": [
+      "lecture_hall",
+      "campus_library"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "amara_okafor",
+    "name": "Amara Okafor",
+    "role": "Представительница студсовета PhD",
+    "category": "academic",
+    "romanceable": false,
+    "personality": "Борется за права аспирантов, организует митапы и всегда в курсе всех новостей кампуса.",
+    "english_style": "Confident, community-focused English (B2-C1)",
+    "visual_tags": "1girl, solo, braided_hair, warm_smile, colorful_blazer",
+    "outfits": {
+      "work": "yellow_blazer, white_top, jeans"
+    },
+    "default_locations": [
+      "campus_quad",
+      "admin_office",
+      "cozy_pub"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "uncle_ben",
+    "name": "Ben Kowalski (Охранник общаги)",
+    "role": "Ночной вахтёр и душа общежития",
+    "category": "campus_npc",
+    "romanceable": false,
+    "personality": "Ворчливый, но добрый; пускает после комендантского часа, выдаёт посылки и делится житейской мудростью.",
+    "english_style": "Colloquial everyday American English (B1-B2)",
+    "visual_tags": "1boy, older_male, mustache, security_uniform, cap, warm_expression",
+    "outfits": {
+      "work": "navy_security_uniform"
+    },
+    "default_locations": [
+      "dorm_entrance",
+      "dorm_hallway"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "leo_martinez",
+    "name": "Leo Martinez",
+    "role": "Бармен в студенческом пабе",
+    "category": "campus_npc",
+    "romanceable": false,
+    "personality": "Знает все сплетни кампуса, смешивает безалкогольные и классические коктейли и даёт советы по свиданиям.",
+    "english_style": "Relaxed, idiomatic conversational English (B1-B2)",
+    "visual_tags": "1boy, solo, undercut_hair, rolled_sleeves, black_apron, beard",
+    "outfits": {
+      "work": "black_shirt, bartender_apron"
+    },
+    "default_locations": [
+      "cozy_pub"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "mia_turner",
+    "name": "Mia Turner",
+    "role": "Кассир и менеджер кафетерия на кампусе",
+    "category": "campus_npc",
+    "romanceable": false,
+    "personality": "Всегда в спешке по утрам, но запоминает твой любимый заказ.",
+    "english_style": "Fast, cheerful everyday English (B1)",
+    "visual_tags": "1girl, solo, wavy_blonde_ponytail, green_apron, cheerful_smile",
+    "outfits": {
+      "work": "campus_cafe_uniform, apron"
+    },
+    "default_locations": [
+      "campus_cafe"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "arthur_blackwood",
+    "name": "Arthur Blackwood",
+    "role": "Владелец старого книжного магазина",
+    "category": "campus_npc",
+    "romanceable": false,
+    "personality": "Интеллигентный чудак, рекомендует редкие романы и даёт скидки студентам.",
+    "english_style": "Literary, polite British English (B2-C1)",
+    "visual_tags": "1boy, elderly_male, round_glasses, cardigan, holding_book",
+    "outfits": {
+      "work": "brown_cardigan, corduroy_pants"
+    },
+    "default_locations": [
+      "city_bookstore"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "sam_brooks",
+    "name": "Sam Brooks",
+    "role": "Спасатель и продавец мороженого на пляже",
+    "category": "campus_npc",
+    "romanceable": false,
+    "personality": "Солнечный парень, сдаёт шезлонги, зонтики и предупреждает о волнах.",
+    "english_style": "Laid-back surfer/coastal English (B1-B2)",
+    "visual_tags": "1boy, solo, sun_bleached_hair, sunglasses, red_lifeguard_shirt",
+    "outfits": {
+      "work": "red_lifeguard_t-shirt, swim_trunks"
+    },
+    "default_locations": [
+      "sandy_beach",
+      "beach_boardwalk"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "rosa_delgado",
+    "name": "Rosa Delgado",
+    "role": "Кассир в круглосуточном супермаркете",
+    "category": "campus_npc",
+    "romanceable": false,
+    "personality": "Спокойная ночная работница, шутит про количество лапши быстрого приготовления у студентов.",
+    "english_style": "Everyday practical shopping English (B1)",
+    "visual_tags": "1girl, solo, dark_hair_in_bun, store_vest, tired_friendly_smile",
+    "outfits": {
+      "work": "supermarket_vest, polo_shirt"
+    },
+    "default_locations": [
+      "supermarket"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "ethan_brooks",
+    "name": "Ethan Brooks",
+    "role": "Студент 2-го курса на твоей паре (вечно сомневается)",
+    "category": "student",
+    "romanceable": false,
+    "personality": "Старательный, но постоянно переспрашивает базовые вещи и боится ошибиться у доски.",
+    "english_style": "Simple, slightly hesitant student English (B1)",
+    "visual_tags": "1boy, young_male, brown_hair, hoodie, notebook, anxious_smile",
+    "outfits": {
+      "casual": "grey_hoodie, jeans, backpack"
+    },
+    "default_locations": [
+      "lecture_hall",
+      "lab_main",
+      "campus_cafe"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "lucas_meyer",
+    "name": "Lucas Meyer",
+    "role": "Студент-спорщик на семинаре",
+    "category": "student",
+    "romanceable": false,
+    "personality": "Любит задавать каверзные вопросы с задней парты, чтобы проверить, реально ли ты разбираешься в теме.",
+    "english_style": "Direct, skeptical undergrad English (B1-B2)",
+    "visual_tags": "1boy, young_male, blonde_undercut, denim_jacket, smirk",
+    "outfits": {
+      "casual": "denim_jacket, white_t-shirt, jeans"
+    },
+    "default_locations": [
+      "lecture_hall",
+      "library_study_pod",
+      "campus_quad"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "olivia_grant",
+    "name": "Olivia Grant",
+    "role": "Староста группы бакалавров на твоём курсе",
+    "category": "student",
+    "romanceable": false,
+    "personality": "Организованная, записывает каждое слово, просит разобрать примеры экзаменационных задач.",
+    "english_style": "Polite, clear, structured student English (B2)",
+    "visual_tags": "1girl, young_female, brown_ponytail, round_glasses, cardigan, binder",
+    "outfits": {
+      "casual": "beige_cardigan, blouse, jeans"
+    },
+    "default_locations": [
+      "lecture_hall",
+      "library_study_pod",
+      "campus_library"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "noah_reed",
+    "name": "Noah Reed",
+    "role": "Студент-прогульщик, догоняющий программу",
+    "category": "student",
+    "romanceable": false,
+    "personality": "Харизматичный лентяй, который приходит после пары просить допзадание и объяснение пропущенной темы.",
+    "english_style": "Informal, apologetic campus slang (B1)",
+    "visual_tags": "1boy, young_male, curly_hair, varsity_jacket, headphones_around_neck",
+    "outfits": {
+      "casual": "varsity_jacket, t-shirt, sweatpants"
+    },
+    "default_locations": [
+      "lecture_hall",
+      "campus_walkway",
+      "campus_cafe"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "priya_sharma",
+    "name": "Priya Sharma",
+    "role": "Талантливая студентка-бакалавр (хочет в науку)",
+    "category": "student",
+    "romanceable": false,
+    "personality": "Очень любознательная, остаётся после лекций расспрашивать про алгоритмы, статьи и поступление в магистратуру.",
+    "english_style": "Fast, enthusiastic, precise student English (B2)",
+    "visual_tags": "1girl, young_female, long_dark_braid, bright_eyes, sweater, laptop",
+    "outfits": {
+      "casual": "maroon_sweater, jeans, tote_bag"
+    },
+    "default_locations": [
+      "lecture_hall",
+      "lab_main",
+      "library_study_pod"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "daniel_ortiz",
+    "name": "Daniel Ortiz",
+    "role": "Студент-международник на практическом занятии",
+    "category": "student",
+    "romanceable": false,
+    "personality": "Дружелюбный, иногда путает термины, просит объяснить концепции простыми аналогиями.",
+    "english_style": "Clear, conversational ESL student English (B1)",
+    "visual_tags": "1boy, young_male, black_hair, polo_shirt, friendly_grin, backpack",
+    "outfits": {
+      "casual": "navy_polo, chinos, sneakers"
+    },
+    "default_locations": [
+      "lecture_hall",
+      "lab_breakroom",
+      "campus_quad"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "caleb_mercer",
+    "name": "Caleb Mercer",
+    "role": "Инструктор по сноуборду и хайкингу (Kestrel Ridge)",
+    "category": "city_npc",
+    "tier": 2,
+    "romanceable": false,
+    "personality": "Спокойный, ироничный любитель гор и утреннего кофе; учит не паниковать, когда погода резко меняется.",
+    "english_style": "Relaxed American outdoor slang, phrasal verbs, vivid weather idioms (B2)",
+    "visual_tags": "1boy, rugged_male, messy_brown_hair, fleece_jacket, beanie, warm_grin",
+    "outfits": {
+      "mountain": "thermal_fleece, ski_jacket, beanie, hiking_boots",
+      "casual": "flannel_shirt, jeans, sneakers"
+    },
+    "default_locations": [
+      "mountain_trailhead",
+      "ski_lodge",
+      "scenic_lookout"
+    ]
+  },
+  {
+    "id": "maren_solberg",
+    "name": "Maren Solberg",
+    "role": "Сёрферша и исследовательница океанских волн",
+    "category": "romance",
+    "tier": 1,
+    "romanceable": true,
+    "personality": "Свободолюбивая, острая на язык, влюблена в океан и статистику течений; обожает спонтанные поездки к смотровой на закате.",
+    "english_style": "Natural coastal American English, playful idioms, smart casual science talk (B2-C1)",
+    "visual_tags": "1girl, solo, wavy_blonde_hair, sun_kissed_skin, blue_eyes, athletic, confident_smile",
+    "outfits": {
+      "beach": "neoprene_wetsuit_top, boardshorts, surfboard",
+      "casual": "oversized_knit_sweater, jeans, canvas_shoes",
+      "date": "linen_dress, light_denim_jacket"
+    },
+    "default_locations": [
+      "surf_shack",
+      "sandy_beach",
+      "beach_boardwalk",
+      "scenic_lookout"
+    ]
+  },
+  {
+    "id": "dr_hannah_oneil",
+    "name": "Dr. Hannah O'Neil",
+    "role": "Врач кампусной клиники",
+    "category": "city_npc",
+    "tier": 3,
+    "romanceable": false,
+    "personality": "Внимательная, спокойная и прямолинейная; без лишней паники объясняет симптомы и напоминает про сон и отдых.",
+    "english_style": "Clear, reassuring American medical/everyday English (B2-C1)",
+    "visual_tags": "1girl, mature_female, auburn_hair_tied_back, white_coat, stethoscope, gentle_expression",
+    "outfits": {
+      "work": "white_lab_coat, teal_scrubs, badge"
+    },
+    "default_locations": [
+      "city_clinic"
+    ]
+  },
+  {
+    "id": "victor_alvarez",
+    "name": "Victor Alvarez",
+    "role": "Банковский консультант и агент по аренде",
+    "category": "city_npc",
+    "tier": 3,
+    "romanceable": false,
+    "personality": "Деловой, аккуратный и немного педантичный; уважает тех, кто читает договоры до подписи.",
+    "english_style": "Polite transactional American English, finance & contract collocations (B2-C1)",
+    "visual_tags": "1boy, neat_black_hair, crisp_blue_shirt, glasses, professional_smile",
+    "outfits": {
+      "work": "dress_shirt, slim_trousers, watch"
+    },
+    "default_locations": [
+      "city_bank_rental",
+      "downtown_cafe"
+    ]
+  },
+  {
+    "id": "freya_lind",
+    "name": "Freya Lind",
+    "role": "ML-инженер на удалёнке (завсегдатай кофейни)",
+    "category": "city_npc",
+    "tier": 2,
+    "romanceable": false,
+    "personality": "Остроумная прагматичная разработчица; любит обсуждать разницу между академической математикой и продакшн-кодом.",
+    "english_style": "Modern American tech conversational English, crisp idioms, dry humor (B2-C1)",
+    "visual_tags": "1girl, short_dark_bob, round_glasses, dark_hoodie, laptop_stickers, smirk",
+    "outfits": {
+      "casual": "charcoal_hoodie, wide_leg_jeans, headphones",
+      "cafe": "turtleneck_sweater, blazer, tote_bag"
+    },
+    "default_locations": [
+      "downtown_cafe",
+      "farmers_market",
+      "train_station_airport"
+    ]
+  },
+  {
+    "id": "tomas_silva",
+    "name": "Tomás Silva",
+    "role": "Повар-энтузиаст на фермерском рынке",
+    "category": "city_npc",
+    "tier": 2,
+    "romanceable": false,
+    "personality": "Шумный, щедрый и весёлый; постоянно тестирует новые соусы на студентах и любит кулинарные метафоры.",
+    "english_style": "Warm, expressive American English, food idioms, rapid small talk (B1-B2)",
+    "visual_tags": "1boy, curly_dark_hair, apron, rolled_sleeves, bright_smile, wooden_spatula",
+    "outfits": {
+      "market": "striped_shirt, canvas_apron, cap",
+      "casual": "denim_jacket, graphic_tee"
+    },
+    "default_locations": [
+      "farmers_market",
+      "dorm_kitchen",
+      "cozy_pub"
+    ]
+  },
+  {
+    "id": "kate_callahan",
+    "name": "Kate Callahan",
+    "role": "Dorm plumber & building maintenance specialist",
+    "category": "romance",
+    "romanceable": true,
+    "personality": "Dry-humored, fearless, sharp-eyed and surprisingly thoughtful about stress and human boundaries; never rattled by a burst pipe or a grumpy roommate.",
+    "english_style": "Direct, witty American English, practical idioms, honest talk about frustration and feelings (B2)",
+    "visual_tags": "1girl, solo, auburn_hair, messy_ponytail, amber_eyes, slight_smirk, tool_belt, rolled_sleeves",
+    "outfits": {
+      "work": "navy_denim_overalls, white_tank_top, leather_tool_belt, work_boots",
+      "lounge": "oversized_soft_flannel_shirt, casual_shorts",
+      "beach": "sporty_coral_bikini, open_denim_shirt"
+    },
+    "default_locations": [
+      "dorm_bathroom",
+      "dorm_hallway",
+      "dorm_entrance",
+      "cozy_pub"
+    ],
+    "tier": 1
+  }
+]

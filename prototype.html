@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PhD Dorm & Lab — 2-Day Visual Novel Prototype</title>
+<style>
+  :root {
+    --bg-dark: #0b1020;
+    --panel: rgba(15, 23, 42, 0.88);
+    --border: rgba(148, 163, 184, 0.25);
+    --accent: #38bdf8;
+    --pink: #f472b6;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #060913;
+    color: #f1f5f9;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  /* Top API & Settings Bar */
+  .topbar {
+    width: 100%;
+    max-width: 1060px;
+    background: #111827;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .topbar label { color: #94a3b8; font-weight: 600; }
+  .topbar input, .topbar select {
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #f8fafc;
+    padding: 5px 9px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .topbar input[type="password"] { width: 190px; }
+  .pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  .btn-sm {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #475569;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .btn-sm:hover { background: #334155; }
+
+  /* Main VN Stage */
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 1060px;
+    aspect-ratio: 16 / 9;
+    min-height: 540px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    background: #0f172a;
+  }
+  #scene-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity 0.4s ease;
+  }
+
+  /* Top HUD */
+  .hud {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .hud-card {
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    pointer-events: auto;
+  }
+  .stat-aff { color: var(--pink); }
+  .stat-phd { color: var(--accent); }
+  .stat-turn { color: #94a3b8; font-weight: 500; }
+
+  /* Character Layer */
+  .character-wrap {
+    position: absolute;
+    bottom: 162px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 310px;
+    height: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    z-index: 5;
+    animation: animeFloat 3.6s ease-in-out infinite;
+  }
+  @keyframes animeFloat {
+    0%, 100% { transform: translateX(-50%) translateY(0px); }
+    50% { transform: translateX(-50%) translateY(-4px); }
+  }
+  .emotion-badge {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    margin-bottom: 4px;
+    color: #fde68a;
+  }
+
+  /* Dialogue & Learning Box */
+  .vn-bottom {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 15;
+  }
+  .dialogue-box {
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 14px 18px;
+  }
+  .speaker-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .speaker-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .scene-goal {
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .dialogue-text {
+    font-size: 16px;
+    line-height: 1.48;
+    color: #f8fafc;
+    min-height: 44px;
+  }
+
+  /* Tutor Feedback */
+  .tutor-banner {
+    display: none;
+    background: rgba(127, 29, 29, 0.88);
+    border: 1px solid var(--red);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #fecaca;
+  }
+  .tutor-banner.ok {
+    background: rgba(6, 78, 59, 0.88);
+    border-color: var(--green);
+    color: #a7f3d0;
+  }
+
+  /* Input & Target Words Bar */
+  .input-panel {
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .words-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .word-chip {
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #bae6fd;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .word-chip.used {
+    background: rgba(52, 211, 153, 0.22);
+    border-color: var(--green);
+    color: #6ee7b7;
+  }
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+  #player-input {
+    flex: 1;
+    background: #0b1120;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: #f8fafc;
+    font-size: 14px;
+    outline: none;
+  }
+  #player-input:focus { border-color: var(--accent); }
+  #send-btn {
+    background: linear-gradient(135deg, #0284c7, #6366f1);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Overlay for Day Transition / End */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 9, 19, 0.92);
+    backdrop-filter: blur(8px);
+    z-index: 30;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 32px;
+    gap: 14px;
+  }
+  .overlay h2 { font-size: 28px; color: #f8fafc; }
+  .overlay p { max-width: 560px; color: #cbd5e1; line-height: 1.6; font-size: 15px; }
+  .primary-btn {
+    background: linear-gradient(135deg, #ec4899, #6366f1);
+    color: #fff;
+    border: none;
+    padding: 11px 26px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <label>API Key:</label>
+  <input id="api-key" type="password" placeholder="sk-aitunnel-..." />
+  <label>Модель:</label>
+  <select id="model-select">
+    <option value="deepseek-v4.1-flash-1214">deepseek-v4.1-flash-1214 (основная)</option>
+    <option value="deepseek-v4.1-flash">deepseek-v4.1-flash</option>
+    <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (супер-дёшево)</option>
+    <option value="gpt-4.1-nano">gpt-4.1-nano</option>
+    <option value="gpt-4o-mini">gpt-4o-mini</option>
+    <option value="deepseek-chat">deepseek-chat</option>
+  </select>
+  <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+    <input type="checkbox" id="mock-mode" /> Демо-режим (0 ₽, без API)
+  </label>
+  <span class="pill" id="token-counter">Токены: 0</span>
+  <button class="btn-sm" onclick="restartGame()">🔄 Сначала</button>
+</div>
+
+<div class="stage">
+  <svg id="scene-bg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice"></svg>
+
+  <div class="hud">
+    <div class="hud-card">
+      <span id="hud-day">День 1 • Утро</span>
+      <span style="color:#475569">|</span>
+      <span id="hud-loc">Кабинет научрука</span>
+    </div>
+    <div class="hud-card">
+      <span class="stat-aff" id="hud-aff">♥ Отношения: 10</span>
+      <span class="stat-phd" id="hud-phd">🎓 PhD: 10%</span>
+      <span class="stat-turn" id="hud-turn">Ход 1/2</span>
+    </div>
+  </div>
+
+  <div class="character-wrap" id="character-wrap">
+    <div class="emotion-badge" id="emotion-badge">🙂 neutral</div>
+    <svg id="char-svg" width="290" height="330" viewBox="0 0 290 330"></svg>
+  </div>
+
+  <div class="vn-bottom">
+    <div class="tutor-banner" id="tutor-banner"></div>
+
+    <div class="dialogue-box">
+      <div class="speaker-row">
+        <span class="speaker-name" id="speaker-name">Prof. Arthur Pendleton</span>
+        <span class="scene-goal" id="scene-goal">Сцена 1 из 6 • Цель: использовать слова с экрана</span>
+      </div>
+      <div class="dialogue-text" id="dialogue-text"></div>
+    </div>
+
+    <div class="input-panel">
+      <div class="words-row">
+        <span style="color:#94a3b8;font-weight:600;">Обязательные слова (нажми, чтобы вставить):</span>
+        <div id="words-container" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      </div>
+      <div class="input-row">
+        <input id="player-input" type="text" placeholder="Напиши ответ на английском, используя все слова выше..." autocomplete="off" />
+        <button id="send-btn" onclick="submitTurn()">Отправить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <h2 id="overlay-title">Конец 1-го дня</h2>
+    <p id="overlay-text"></p>
+    <button class="primary-btn" id="overlay-btn" onclick="continueAfterOverlay()">Продолжить</button>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://api.aitunnel.ru/v1/chat/completions";
+
+// Pre-fill user's key into localStorage if empty so prototype works immediately
+const DEFAULT_KEY = "sk-aitunnel-yHWVmUhQaVczv8Nx8L2hGjbiIFBgXXlE";
+const keyInput = document.getElementById("api-key");
+keyInput.value = localStorage.getItem("aitunnel_key") || DEFAULT_KEY;
+keyInput.addEventListener("change", () => localStorage.setItem("aitunnel_key", keyInput.value.trim()));
+
+const SCENES = [
+  // DAY 1
+  {
+    id: "d1_morning",
+    day: 1,
+    timeLabel: "Утро",
+    locName: "Кабинет научрука",
+    bgType: "office",
+    speaker: "Prof. Arthur Pendleton",
+    charStyle: { hair: "#cbd5e1", eyeColor: "#475569", skin: "#fde2c8", outfit: "#78350f", outfitType: "suit", glasses: true, gender: "m", hairStyle: "short" },
+    emotion: "🧐 serious",
+    opening: "Welcome to the department! Before we sign your lab access, pitch me your PhD research direction clearly. What is your core hypothesis and is the scope feasible?",
+    words: ["hypothesis", "scope", "feasible"],
+    persona: "Strict but fair British PhD supervisor. Keep replies to 1-2 natural English sentences.",
+    maxTurns: 2
+  },
+  {
+    id: "d1_day",
+    day: 1,
+    timeLabel: "День",
+    locName: "Лекционная аудитория",
+    bgType: "lecture",
+    speaker: "Ethan Brooks (Студент)",
+    charStyle: { hair: "#7c2d12", eyeColor: "#3b82f6", skin: "#fde2c8", outfit: "#475569", outfitType: "hoodie", glasses: false, gender: "m", hairStyle: "short" },
+    emotion: "😕 confused",
+    opening: "Excuse me! Sorry to interrupt the lecture, but I still don't understand overfitting. Why does a model perform great in training but fail to generalize?",
+    words: ["overfit", "generalize", "noise"],
+    persona: "Anxious 2nd-year undergrad student asking you to explain a concept in class. 1-2 sentences.",
+    maxTurns: 2
+  },
+  {
+    id: "d1_evening",
+    day: 1,
+    timeLabel: "Вечер",
+    locName: "Кухня общаги",
+    bgType: "kitchen",
+    speaker: "Chloe Miller (Соседка)",
+    charStyle: { hair: "#facc15", eyeColor: "#10b981", skin: "#ffedd5", outfit: "#f8fafc", outfitType: "long_tee", glasses: false, gender: "f", hairStyle: "bun" },
+    emotion: "😊 playful",
+    opening: "Hey, new PhD neighbor! You look exhausted after day one. Want some hot cocoa? Don't worry, I won't tease you about your messy hair.",
+    words: ["cozy", "tease", "stay"],
+    persona: "Warm, playful dorm neighbor in a knee-length fitted white t-shirt holding a warm mug. Light PG-16 flirtation, 1-2 sentences.",
+    maxTurns: 2,
+    endOfDayAfter: true
+  },
+  // DAY 2
+  {
+    id: "d2_morning",
+    day: 2,
+    timeLabel: "Утро",
+    locName: "Исследовательская лаба",
+    bgType: "lab",
+    speaker: "Hana Sato (Коллега-PhD)",
+    charStyle: { hair: "#1e1b4b", eyeColor: "#6366f1", skin: "#fef3c7", outfit: "#f1f5f9", outfitType: "labcoat", glasses: true, gender: "f", hairStyle: "hime" },
+    emotion: "😰 worried",
+    opening: "Good morning! Bad news—our server crashed overnight at 98%, and the log looks corrupted. Did you save a backup of yesterday's baseline?",
+    words: ["crash", "backup", "verify"],
+    persona: "Perfectionist PhD colleague in a white lab coat. Polite and focused, 1-2 sentences.",
+    maxTurns: 2
+  },
+  {
+    id: "d2_day",
+    day: 2,
+    timeLabel: "День",
+    locName: "Кафетерий кампуса",
+    bgType: "cafe",
+    speaker: "Sofia Garcia (Биоинформатик)",
+    charStyle: { hair: "#451a03", eyeColor: "#d97706", skin: "#fed7aa", outfit: "#dc2626", outfitType: "sundress", glasses: false, gender: "f", hairStyle: "wavy" },
+    emotion: "🤩 excited",
+    opening: "Hey! I had a wild idea for a joint grant—what if we bridge my biology dataset with your algorithm? Are you free to apply together?",
+    words: ["bridge", "dataset", "grant"],
+    persona: "Energetic Spanish PhD student. Enthusiastic and friendly, 1-2 sentences.",
+    maxTurns: 2
+  },
+  {
+    id: "d2_evening",
+    day: 2,
+    timeLabel: "Вечер",
+    locName: "Пляж / Комната отдыха",
+    bgType: "beach",
+    speaker: "Chloe Miller (Соседка)",
+    charStyle: { hair: "#facc15", eyeColor: "#10b981", skin: "#ffedd5", outfit: "#f472b6", outfitType: "beach", glasses: false, gender: "f", hairStyle: "bun" },
+    emotion: "🥰 blushing",
+    opening: "",
+    words: ["sunset", "breeze", "closer"],
+    persona: "Chloe Miller on Day 2 evening. Warm, romantic PG-16 vibe, 1-2 sentences.",
+    maxTurns: 2,
+    finalScene: true
+  }
+];
+
+let state = {
+  sceneIdx: 0,
+  turnInScene: 1,
+  affinity: 10,
+  phd: 10,
+  totalTokens: 0,
+  history: [],
+  day1Summary: ""
+};
+
+function drawBackground(type) {
+  const svg = document.getElementById("scene-bg");
+  const palettes = {
+    office: { sky1: "#1e293b", sky2: "#334155", wall: "#292524", accent: "#92400e", floor: "#1c1917" },
+    lecture: { sky1: "#0c4a6e", sky2: "#38bdf8", wall: "#1e293b", accent: "#065f46", floor: "#0f172a" },
+    kitchen: { sky1: "#1e1b4b", sky2: "#312e81", wall: "#27272a", accent: "#f59e0b", floor: "#18181b" },
+    lab: { sky1: "#0f172a", sky2: "#0284c7", wall: "#1e293b", accent: "#38bdf8", floor: "#0f172a" },
+    cafe: { sky1: "#78350f", sky2: "#f59e0b", wall: "#451a03", accent: "#fbbf24", floor: "#292524" },
+    beach: { sky1: "#7c2d12", sky2: "#f472b6", wall: "#0284c7", accent: "#fde047", floor: "#eab308" }
+  };
+  const p = palettes[type] || palettes.office;
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${p.sky1}" />
+        <stop offset="100%" stop-color="${p.sky2}" />
+      </linearGradient>
+    </defs>
+    <rect width="1280" height="720" fill="url(#g1)" />
+    ${type === "beach"
+      ? `<circle cx="960" cy="240" r="85" fill="#fde047" opacity="0.85"/>
+         <rect y="360" width="1280" height="160" fill="#0ea5e9" opacity="0.75"/>
+         <rect y="500" width="1280" height="220" fill="#fcd34d" opacity="0.85"/>`
+      : `<rect x="80" y="70" width="1120" height="440" rx="14" fill="${p.wall}" opacity="0.82" />
+         <rect x="140" y="120" width="320" height="220" rx="8" fill="${p.sky2}" opacity="0.35" stroke="#94a3b8" stroke-width="4"/>
+         <rect x="540" y="120" width="580" height="180" rx="8" fill="${p.accent}" opacity="0.35" stroke="#cbd5e1" stroke-width="3"/>
+         <rect y="510" width="1280" height="210" fill="${p.floor}" />`
+    }
+  `;
+}
+
+function drawCharacter(style, emotionText) {
+  const svg = document.getElementById("char-svg");
+  const isBlush = emotionText.includes("blush") || emotionText.includes("playful");
+  const isWorried = emotionText.includes("worried") || emotionText.includes("confused");
+  const isSerious = emotionText.includes("serious");
+  const isFemale = style.gender === "f";
+  const eyeColor = style.eyeColor || "#3b82f6";
+
+  // Anime eyebrows
+  const brows = isWorried
+    ? `<path d="M108 92 Q120 86 130 92" stroke="#1e293b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+       <path d="M160 92 Q170 86 182 92" stroke="#1e293b" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+    : isSerious
+    ? `<path d="M108 88 L131 94" stroke="#1e293b" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+       <path d="M182 88 L159 94" stroke="#1e293b" stroke-width="2.8" fill="none" stroke-linecap="round"/>`
+    : `<path d="M108 90 Q120 85 131 90" stroke="#1e293b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+       <path d="M159 90 Q170 85 182 90" stroke="#1e293b" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+
+  // Anime mouth
+  const mouth = isWorried
+    ? `<path d="M136 144 Q145 139 154 144" stroke="#9a3412" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+    : `<path d="M135 140 Q145 151 155 140" stroke="#be123c" stroke-width="2.5" fill="#fda4af" stroke-linecap="round"/>`;
+
+  // Hair back
+  let hairBack = "";
+  if (style.hairStyle === "bun") {
+    hairBack = `<circle cx="145" cy="40" r="24" fill="${style.hair}" stroke="#0f172a" stroke-width="2"/>
+                <ellipse cx="145" cy="115" rx="64" ry="74" fill="${style.hair}" stroke="#0f172a" stroke-width="2"/>`;
+  } else if (style.hairStyle === "hime" || style.hairStyle === "wavy") {
+    hairBack = `<path d="M80 95 Q70 210 82 265 L208 265 Q220 210 210 95 Q145 38 80 95 Z" fill="${style.hair}" stroke="#0f172a" stroke-width="2"/>`;
+  } else {
+    hairBack = `<ellipse cx="145" cy="95" rx="56" ry="54" fill="${style.hair}" stroke="#0f172a" stroke-width="2"/>`;
+  }
+
+  // Outfit & Pose (including knee-length fitted t-shirt for Chloe evening!)
+  let outfitSvg = "";
+  if (style.outfitType === "long_tee") {
+    // Cozy playful pose leaning slightly, wearing a fitted knee-length white t-shirt
+    outfitSvg = `
+      <!-- Legs -->
+      <path d="M114 295 L110 330 M134 295 L132 330" stroke="${style.skin}" stroke-width="18" stroke-linecap="round"/>
+      <path d="M156 295 L158 330 M176 295 L180 330" stroke="${style.skin}" stroke-width="18" stroke-linecap="round"/>
+      <!-- Fitted knee-length oversized t-shirt -->
+      <path d="M98 188 Q82 200 78 242 L95 245 L102 215 L100 302 Q145 310 190 302 L188 215 L198 242 L212 238 Q208 200 192 188 Q168 178 145 180 Q122 178 98 188 Z"
+            fill="#f8fafc" stroke="#334155" stroke-width="2.5"/>
+      <!-- Subtle t-shirt folds & collar -->
+      <path d="M124 182 Q145 198 166 182" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
+      <path d="M115 235 Q145 244 175 235" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+      <!-- Cute warm cocoa mug in hand -->
+      <circle cx="96" cy="246" r="10" fill="${style.skin}" stroke="#0f172a" stroke-width="2"/>
+      <rect x="74" y="232" width="22" height="24" rx="4" fill="#f472b6" stroke="#0f172a" stroke-width="2"/>
+      <path d="M80 226 Q83 218 80 212 M88 226 Q91 218 88 212" stroke="#fde68a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    `;
+  } else if (style.outfitType === "beach") {
+    outfitSvg = `
+      <path d="M95 190 Q145 178 195 190 L185 330 L105 330 Z" fill="${style.skin}" stroke="#0f172a" stroke-width="2"/>
+      <path d="M104 218 Q125 232 145 220 Q165 232 186 218 L182 248 Q145 256 108 248 Z" fill="#f472b6" stroke="#831843" stroke-width="2"/>
+      <path d="M114 295 Q145 310 176 295 L172 330 L118 330 Z" fill="#f472b6" stroke="#831843" stroke-width="2"/>
+    `;
+  } else if (style.outfitType === "labcoat") {
+    outfitSvg = `
+      <path d="M72 330 C78 215, 102 185, 145 185 C188 185, 212 215, 218 330 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/>
+      <path d="M126 186 L145 255 L164 186 Z" fill="#3b82f6" stroke="#1e293b" stroke-width="2"/>
+    `;
+  } else {
+    outfitSvg = `
+      <path d="M72 330 C78 215, 102 185, 145 185 C188 185, 212 215, 218 330 Z" fill="${style.outfit}" stroke="#0f172a" stroke-width="2.5"/>
+      <path d="M128 186 L145 225 L162 186 Z" fill="#f8fafc" opacity="0.9"/>
+    `;
+  }
+
+  svg.innerHTML = `
+    ${hairBack}
+    ${outfitSvg}
+    <!-- Neck -->
+    <rect x="131" y="152" width="28" height="36" rx="10" fill="${style.skin}" stroke="#0f172a" stroke-width="2"/>
+    <!-- Anime Face (sharper chin) -->
+    <path d="M97 98 Q95 142 145 162 Q195 142 193 98 Q193 52 145 52 Q97 52 97 98 Z"
+          fill="${style.skin}" stroke="#0f172a" stroke-width="2.5"/>
+    <!-- Anime Eyes -->
+    <g>
+      <ellipse cx="120" cy="112" rx="12" ry="14" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+      <ellipse cx="121" cy="113" rx="8" ry="11" fill="${eyeColor}"/>
+      <circle cx="121" cy="114" r="4" fill="#0f172a"/>
+      <circle cx="117" cy="108" r="3.2" fill="#fff"/>
+      <circle cx="125" cy="118" r="1.6" fill="#fff"/>
+
+      <ellipse cx="170" cy="112" rx="12" ry="14" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+      <ellipse cx="169" cy="113" rx="8" ry="11" fill="${eyeColor}"/>
+      <circle cx="169" cy="114" r="4" fill="#0f172a"/>
+      <circle cx="165" cy="108" r="3.2" fill="#fff"/>
+      <circle cx="173" cy="118" r="1.6" fill="#fff"/>
+      ${isFemale ? `<path d="M106 104 Q120 96 133 103" stroke="#0f172a" stroke-width="3" fill="none"/>
+                    <path d="M157 103 Q170 96 184 104" stroke="#0f172a" stroke-width="3" fill="none"/>` : ""}
+    </g>
+    ${brows}
+    ${isBlush ? `<ellipse cx="110" cy="129" rx="11" ry="5" fill="#fb7185" opacity="0.55"/>
+                 <ellipse cx="180" cy="129" rx="11" ry="5" fill="#fb7185" opacity="0.55"/>` : ""}
+    ${mouth}
+    ${style.glasses ? `<rect x="104" y="99" width="32" height="22" rx="5" fill="none" stroke="#cbd5e1" stroke-width="2.5"/>
+                       <rect x="154" y="99" width="32" height="22" rx="5" fill="none" stroke="#cbd5e1" stroke-width="2.5"/>
+                       <line x1="136" y1="110" x2="154" y2="110" stroke="#cbd5e1" stroke-width="2.5"/>` : ""}
+    <!-- Anime Hair Bangs + Highlight -->
+    <path d="M92 98 Q98 46 145 46 Q192 46 198 98 Q182 70 166 94 Q155 68 145 92 Q135 68 124 94 Q108 70 92 98 Z"
+          fill="${style.hair}" stroke="#0f172a" stroke-width="2"/>
+    <path d="M112 68 Q145 58 178 68" stroke="#ffffff" stroke-width="3.5" opacity="0.45" fill="none" stroke-linecap="round"/>
+  `;
+}
+
+function renderScene() {
+  const s = SCENES[state.sceneIdx];
+  let opening = s.opening;
+  let locName = s.locName;
+  let bgType = s.bgType;
+
+  if (s.id === "d2_evening") {
+    if (state.affinity >= 18) {
+      locName = "Песчаный пляж (свидание)";
+      bgType = "beach";
+      opening = "We made it to the beach just in time for sunset! *Chloe drops her cover-up revealing a pastel bikini and smiles.* Isn't the ocean breeze amazing?";
+    } else {
+      locName = "Комната отдыха общаги";
+      bgType = "kitchen";
+      opening = "Hey, since we stayed in the dorm tonight, I grabbed some snacks for the lounge. Come sit by me and watch the sunset from the window?";
+    }
+  }
+
+  drawBackground(bgType);
+  drawCharacter(s.charStyle, s.emotion);
+
+  document.getElementById("hud-day").textContent = `День ${s.day} • ${s.timeLabel}`;
+  document.getElementById("hud-loc").textContent = locName;
+  document.getElementById("hud-aff").textContent = `♥ Отношения: ${state.affinity}`;
+  document.getElementById("hud-phd").textContent = `🎓 PhD: ${state.phd}%`;
+  document.getElementById("hud-turn").textContent = `Ход ${state.turnInScene}/${s.maxTurns}`;
+
+  document.getElementById("speaker-name").textContent = s.speaker;
+  document.getElementById("scene-goal").textContent = `Сцена ${state.sceneIdx + 1} из ${SCENES.length} • Используй слова с экрана`;
+  document.getElementById("emotion-badge").textContent = s.emotion;
+
+  if (state.turnInScene === 1) {
+    document.getElementById("dialogue-text").textContent = opening;
+    state.history = [{ role: "assistant", content: opening }];
+  }
+
+  const wc = document.getElementById("words-container");
+  wc.innerHTML = "";
+  s.words.forEach(w => {
+    const chip = document.createElement("span");
+    chip.className = "word-chip";
+    chip.textContent = w;
+    chip.dataset.word = w.toLowerCase();
+    chip.onclick = () => {
+      const inp = document.getElementById("player-input");
+      inp.value = (inp.value ? inp.value.trimEnd() + " " : "") + w + " ";
+      inp.focus();
+      highlightUsedWords();
+    };
+    wc.appendChild(chip);
+  });
+
+  document.getElementById("tutor-banner").style.display = "none";
+  document.getElementById("player-input").value = "";
+  highlightUsedWords();
+}
+
+function highlightUsedWords() {
+  const txt = document.getElementById("player-input").value.toLowerCase();
+  document.querySelectorAll(".word-chip").forEach(ch => {
+    const w = ch.dataset.word;
+    const stem = w.length > 4 ? w.slice(0, w.length - 1) : w;
+    ch.classList.toggle("used", txt.includes(stem));
+  });
+}
+document.getElementById("player-input").addEventListener("input", highlightUsedWords);
+document.getElementById("player-input").addEventListener("keydown", e => {
+  if (e.key === "Enter") submitTurn();
+});
+
+function showTutor(msg, isOk = false) {
+  const b = document.getElementById("tutor-banner");
+  b.className = "tutor-banner" + (isOk ? " ok" : "");
+  b.innerHTML = msg;
+  b.style.display = "block";
+}
+
+async function submitTurn() {
+  const inp = document.getElementById("player-input");
+  const text = inp.value.trim();
+  if (!text) return;
+
+  const s = SCENES[state.sceneIdx];
+
+  // Local 0-RUB pre-check for target words
+  const missing = s.words.filter(w => {
+    const stem = w.length > 4 ? w.slice(0, w.length - 1) : w;
+    return !text.toLowerCase().includes(stem.toLowerCase());
+  });
+  if (missing.length > 0) {
+    showTutor(`<b>Репетитор (локально, 0 ₽):</b> Ты не использовал обязательные слова: <b>${missing.join(", ")}</b>. Вставь их в предложение!`);
+    return;
+  }
+
+  const btn = document.getElementById("send-btn");
+  btn.disabled = true;
+  btn.textContent = "Думает...";
+
+  try {
+    let result;
+    if (document.getElementById("mock-mode").checked) {
+      await new Promise(r => setTimeout(r, 350));
+      result = {
+        passed: true,
+        grammar_note_ru: "Отличное предложение! Все слова использованы правильно.",
+        npc_reply: "That actually makes a lot of sense! Tell me more about what you have in mind next.",
+        emotion: "😊 happy",
+        affinity_delta: s.charStyle.gender === "f" ? 5 : 2,
+        phd_delta: s.day === 1 && s.bgType !== "kitchen" ? 10 : 5
+      };
+    } else {
+      result = await callAiTunnel(s, text);
+    }
+
+    if (!result.passed) {
+      showTutor(`<b>Репетитор:</b> ${result.grammar_note_ru || "Есть ошибка в грамматике или смысле. Попробуй переформулировать!"}`);
+    } else {
+      showTutor(`<b>✓ Засчитано!</b> ${result.grammar_note_ru || "Отличный английский!"}`, true);
+      state.affinity += (result.affinity_delta || 0);
+      state.phd = Math.min(100, state.phd + (result.phd_delta || 0));
+      s.emotion = result.emotion || s.emotion;
+      document.getElementById("dialogue-text").textContent = result.npc_reply;
+      document.getElementById("emotion-badge").textContent = s.emotion;
+      drawCharacter(s.charStyle, s.emotion);
+
+      state.history.push({ role: "user", content: text });
+      state.history.push({ role: "assistant", content: result.npc_reply });
+
+      if (state.turnInScene >= s.maxTurns) {
+        setTimeout(() => advanceScene(), 900);
+      } else {
+        state.turnInScene++;
+        document.getElementById("hud-aff").textContent = `♥ Отношения: ${state.affinity}`;
+        document.getElementById("hud-phd").textContent = `🎓 PhD: ${state.phd}%`;
+        document.getElementById("hud-turn").textContent = `Ход ${state.turnInScene}/${s.maxTurns}`;
+        inp.value = "";
+        highlightUsedWords();
+      }
+    }
+  } catch (err) {
+    showTutor(`<b>Ошибка API:</b> ${err.message}. Можешь включить «Демо-режим» сверху, чтобы не тратить баланс.`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Отправить";
+  }
+}
+
+async function callAiTunnel(scene, playerText) {
+  const apiKey = document.getElementById("api-key").value.trim();
+  const model = document.getElementById("model-select").value;
+  if (!apiKey) throw new Error("Не указан API ключ");
+
+  const sysPrompt = `You are an English tutor + Visual Novel engine for a PhD student game.
+Character: ${scene.speaker}. Persona: ${scene.persona}.
+Day: ${scene.day}. ${state.day1Summary ? "Day 1 summary: " + state.day1Summary : ""}
+Target words required (any word form): ${scene.words.join(", ")}.
+Check if player's English reply is grammatically acceptable (allow minor natural casualness, reject broken/nonsense English) and fits the scene.
+Return ONLY valid JSON:
+{
+  "passed": boolean,
+  "grammar_note_ru": "short Russian feedback (1 sentence)",
+  "npc_reply": "character's reply in English (1-2 sentences, empty if passed=false)",
+  "emotion": "one of: 😊 happy, 🥰 blushing, 🧐 serious, 😰 worried, 🤩 excited, 😒 annoyed",
+  "affinity_delta": integer (-2 to 6),
+  "phd_delta": integer (0 to 10)
+}`;
+
+  const messages = [
+    { role: "system", content: sysPrompt },
+    ...state.history.slice(-4),
+    { role: "user", content: playerText }
+  ];
+
+  const resp = await fetch(API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({
+      model,
+      messages,
+      max_tokens: 1200,
+      temperature: 0.7,
+      response_format: { type: "json_object" }
+    })
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text();
+    throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 120)}`);
+  }
+
+  const data = await resp.json();
+  if (data.usage?.total_tokens) {
+    state.totalTokens += data.usage.total_tokens;
+    const bal = data.usage.balance !== undefined ? ` | Баланс: ${data.usage.balance} ₽` : "";
+    document.getElementById("token-counter").textContent = `Токены: ${state.totalTokens}${bal}`;
+  }
+  const msg = data.choices?.[0]?.message;
+  const rawContent = msg?.content;
+  if (!rawContent) {
+    const reason = data.choices?.[0]?.finish_reason || "unknown";
+    throw new Error(`Модель вернула пустой content (finish_reason=${reason}). Попробуй отправить ещё раз или смени модель вверху.`);
+  }
+  const content = rawContent.trim();
+  const jsonMatch = content.match(/\{[\s\S]*\}/);
+  const cleanJson = jsonMatch ? jsonMatch[0] : content;
+  return JSON.parse(cleanJson);
+}
+
+function advanceScene() {
+  const s = SCENES[state.sceneIdx];
+  const ov = document.getElementById("overlay");
+  if (s.endOfDayAfter) {
+    state.day1Summary = `Player pitched PhD well (PhD=${state.phd}%) and chatted with Chloe in the dorm kitchen (Affinity=${state.affinity}).`;
+    document.getElementById("overlay-title").textContent = "🌙 Конец 1-го дня";
+    document.getElementById("overlay-text").textContent =
+      `Ты успешно пережил первый день PhD! Прогресс науки: ${state.phd}%, отношения: ${state.affinity}. ` +
+      `Память дня сохранена и повлияет на завтрашние диалоги.`;
+    document.getElementById("overlay-btn").textContent = "Начать День 2 ☀️";
+    ov.style.display = "flex";
+  } else if (s.finalScene) {
+    document.getElementById("overlay-title").textContent = "🎉 Прототип 2 дней пройден!";
+    document.getElementById("overlay-text").textContent =
+      `Финальные итоги — PhD прогресс: ${state.phd}%, Отношения: ${state.affinity}, Потрачено токенов: ${state.totalTokens}. ` +
+      (state.affinity >= 18 ? "Ты открыл сцену заката на пляже с Хлоей!" : "Ты провёл уютный вечер в общаге.");
+    document.getElementById("overlay-btn").textContent = "Сыграть заново 🔄";
+    ov.style.display = "flex";
+  } else {
+    state.sceneIdx++;
+    state.turnInScene = 1;
+    renderScene();
+  }
+}
+
+function continueAfterOverlay() {
+  const s = SCENES[state.sceneIdx];
+  document.getElementById("overlay").style.display = "none";
+  if (s.finalScene) {
+    restartGame();
+  } else {
+    state.sceneIdx++;
+    state.turnInScene = 1;
+    renderScene();
+  }
+}
+
+function restartGame() {
+  state = { sceneIdx: 0, turnInScene: 1, affinity: 10, phd: 10, totalTokens: state.totalTokens, history: [], day1Summary: "" };
+  document.getElementById("overlay").style.display = "none";
+  renderScene();
+}
+
+renderScene();
+</script>
+</body>
+</html>
