@@ -386,21 +386,28 @@ export function buildFiveDayCohort({
   };
 
   const eligible = vocab.filter(isUsableTarget);
+  const CAFE_AVOID_RE = /\b(kill|injure|vehicle|plough|murder|arrest|prison|weapon|bomb|war|drug|blood)\b/i;
 
-  const pickTrack = (track, count, { preferUnit = false } = {}) => {
+  const pickTrack = (track, count, { preferUnit = false, quotas = null } = {}) => {
     const pool = eligible
-      .filter((v) => !seen.has(v.id) && v.scene_track === track)
+      .filter((v) => {
+        if (seen.has(v.id) || v.scene_track !== track) return false;
+        // Skip meta-grammar units (Unit 1-2: "What are idioms / phrasal verbs?") for topic lessons.
+        if (preferUnit && v.unit != null && Number(v.unit) <= 2) return false;
+        if (track === "cafe" && CAFE_AVOID_RE.test(`${v.term || ""} ${v.definition || ""}`)) return false;
+        return true;
+      })
       .map((v) => {
         let sc = rand() * 1.1;
-        if (v.definition) sc += 0.4;
-        if (v.level === "B2" || v.level === "C1" || v.level === "B2-C1") sc += 0.3;
+        if (v.definition) sc += 0.15;
+        if (v.level === "B2" || v.level === "C1" || v.level === "B2-C1") sc += 0.35;
         if (v.level === "B1" || v.level === "B1-B2") sc += 0.25;
         if (v.level === "A1") sc -= 0.7;
         if (v.level === "A2") sc -= 0.4;
-        if (preferUnit && v.unit != null) {
+        if (preferUnit && v.unit != null && Number(v.unit) >= 3) {
           const dist = Math.abs(Number(v.unit) - unitCursor);
-          if (dist <= 2) sc += 2.2;
-          else if (dist <= 5) sc += 1.0;
+          if (dist <= 2) sc += 1.6;
+          else if (dist <= 5) sc += 0.7;
         }
         return { v, sc };
       })
@@ -408,32 +415,41 @@ export function buildFiveDayCohort({
       .map((x) => x.v);
 
     const out = [];
-    const usedKindPos = new Set();
+    const quotaLeft = quotas ? { ...quotas } : null;
+    const usedWordPos = new Set();
+
+    // Pass 1: honor balanced kind quotas (words + phrases + phrasal verbs + idioms).
     for (const v of pool) {
       if (out.length >= count) break;
       const root = (v.root || v.lookup || "").toLowerCase();
       if (root && usedRoots.has(root)) continue;
-      const kp = `${v.kind}|${v.pos || ""}`;
-      if (v.kind === "word" && usedKindPos.has(kp) && pool.length > count * 4) continue;
+      if (quotaLeft && (quotaLeft[v.kind] ?? 0) <= 0) continue;
+      const pos = String(v.pos || "").toLowerCase().trim();
+      if (v.kind === "word" && pos && usedWordPos.has(pos) && pool.length > count * 4) continue;
       out.push(v);
       seen.add(v.id);
       if (root) usedRoots.add(root);
-      usedKindPos.add(kp);
+      if (quotaLeft) quotaLeft[v.kind] -= 1;
+      if (v.kind === "word" && pos) usedWordPos.add(pos);
     }
+    // Pass 2: fill any remaining slots while keeping unique roots.
     if (out.length < count) {
       for (const v of pool) {
         if (out.length >= count) break;
         if (seen.has(v.id)) continue;
+        const root = (v.root || v.lookup || "").toLowerCase();
+        if (root && usedRoots.has(root)) continue;
         out.push(v);
         seen.add(v.id);
+        if (root) usedRoots.add(root);
       }
     }
     return out;
   };
 
-  const lab = pickTrack("lab", 7);
-  const cafe = pickTrack("cafe", 5);
-  const dorm = pickTrack("dorm", 8, { preferUnit: true });
+  const lab = pickTrack("lab", 7, { quotas: { word: 3, phrasal_verb: 2, phrase: 1, idiom: 1 } });
+  const cafe = pickTrack("cafe", 5, { quotas: { word: 2, phrase: 1, phrasal_verb: 1, idiom: 1 } });
+  const dorm = pickTrack("dorm", 8, { preferUnit: true, quotas: { word: 3, phrasal_verb: 2, idiom: 2, phrase: 1 } });
 
   const split = [
     { lab: [lab[0], lab[1]], cafe: [cafe[0]], dorm: [dorm[0]] },

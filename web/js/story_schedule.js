@@ -412,6 +412,115 @@ export const HANDCRAFTED_SCENES = {
       },
     ],
   },
+  "3:cafe": {
+    day: 3,
+    track: "cafe",
+    title: "Afternoon Walk by the Beach",
+    bg: "sandy_beach",
+    cast: ["maren_solberg", "tessa_morgan"],
+    register: "casual",
+    beats: [
+      {
+        speakerId: "maren_solberg",
+        speakerName: "Maren",
+        text: "Good thing we ditched the café counter for an hour. The tide's low and the wind finally calmed down — feels like a totally different town out here.",
+        choices: [
+          "Honestly, I needed this break from the screens.",
+          "Glad you invited me out here today.",
+          "The ocean looks unreal in this afternoon light.",
+        ],
+      },
+      {
+        speakerId: "tessa_morgan",
+        speakerName: "Tessa Morgan",
+        text: "Right? I forget how close the bay is until someone actually drags me away from the espresso machine. Feels nice just standing here with no rush.",
+        choices: [
+          "Definitely beats watching a clock in the lab.",
+          "You two make a pretty good team for finding quiet spots.",
+          "Sometimes slowing down for ten minutes fixes the whole day.",
+        ],
+      },
+      {
+        speakerId: "maren_solberg",
+        speakerName: "Maren",
+        text: "Hey — I noticed you've been way more relaxed around us than on day one. First week can be lonely when you don't know anyone yet.",
+        choices: [
+          "Having you guys around honestly made it feel like home.",
+          "Yeah, I was pretty tense at first, not gonna lie.",
+          "Easy to relax when the company is this good.",
+        ],
+      },
+      {
+        speakerId: "maren_solberg",
+        speakerName: "Maren",
+        compose: true,
+        text: "Tell us in one honest sentence what you've enjoyed most about getting closer to people here.",
+        hint: "Use today's target word naturally.",
+        followUp: "Okay, that actually made my whole afternoon. Let's stay out here until the breeze cools off.",
+      },
+      {
+        speakerId: "tessa_morgan",
+        speakerName: "Tessa Morgan",
+        text: "Best break all week. Walk back together before sunset?",
+        choices: ["I'd really like that. Let's go."],
+      },
+    ],
+  },
+
+  "3:dorm": {
+    day: 3,
+    track: "dorm",
+    title: "Late Steam & Quiet Talks",
+    bg: "dorm_bathroom",
+    cast: ["kate_callahan", "chloe_miller"],
+    register: "casual",
+    beats: [
+      {
+        speakerId: "kate_callahan",
+        speakerName: "Kate Callahan",
+        text: "Okay, official victory — zero whistling pipes tonight. Just warm steam and quiet. Honestly, I didn't expect fixing this floor to become my favorite part of the day.",
+        choices: [
+          "Pretty sure that's the first nice thing you've said about this bathroom.",
+          "Glad you're here — this hallway's way better with you around.",
+          "Victory earned. Any chance you're off the clock now?",
+        ],
+      },
+      {
+        speakerId: "chloe_miller",
+        speakerName: "Chloe Miller",
+        text: "Careful, Kate — that sounded almost romantic. Though honestly, I kind of like how quiet the dorm gets once everyone stops stressing about deadlines.",
+        choices: [
+          "Quiet evenings like this feel way too rare.",
+          "You two are making it very hard to stay stressed.",
+          "Tea on the rooftop after this sounds pretty good too.",
+        ],
+      },
+      {
+        speakerId: "kate_callahan",
+        speakerName: "Kate Callahan",
+        text: "I'm not great at pretending I don't care. When I trust someone, I'd rather just stay and talk straight instead of hiding behind jokes.",
+        choices: [
+          "I really appreciate that about you, Kate.",
+          "Honest conversations are worth a lot more than small talk.",
+          "Sounds like we're on the same page.",
+        ],
+      },
+      {
+        speakerId: "chloe_miller",
+        speakerName: "Chloe Miller",
+        compose: true,
+        text: "Your turn — say one warm, honest line about how close you feel to your evening crew here.",
+        hint: "Use today's Evening target word(s) naturally.",
+        followUp: "Aw, okay, now you're actually making me blush. Come on — let's call it a night on a good note.",
+      },
+      {
+        speakerId: "kate_callahan",
+        speakerName: "Kate Callahan",
+        text: "Goodnight, Room 412. Knock anytime you want to talk — broken pipe or not.",
+        choices: ["Goodnight, Kate. Night, Chloe!"],
+      },
+    ],
+  },
 };
 
 export function getHandcraftedScene(day, trackId) {
@@ -429,7 +538,7 @@ export function getDynamicSceneTemplate(day, trackId) {
       characterId: day % 2 === 0 ? "prof_arthur_pendleton" : "hana_sato",
       characterName: day % 2 === 0 ? "Prof. Arthur Pendleton" : "Hana Sato",
       register: "academic",
-    };
+      };
   }
   if (trackId === "cafe") {
     return {
@@ -441,7 +550,7 @@ export function getDynamicSceneTemplate(day, trackId) {
       characterId: "tessa_morgan",
       characterName: "Tessa Morgan",
       register: "casual",
-    };
+      };
   }
   return {
     day,
@@ -452,5 +561,5 @@ export function getDynamicSceneTemplate(day, trackId) {
     characterId: day % 3 === 0 ? "kate_callahan" : day % 2 === 0 ? "uncle_ben" : "chloe_miller",
     characterName: day % 3 === 0 ? "Kate Callahan" : day % 2 === 0 ? "Uncle Ben" : "Chloe Miller",
     register: "casual",
-  };
+    };
 }

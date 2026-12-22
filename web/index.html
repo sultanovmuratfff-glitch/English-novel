@@ -100,8 +100,18 @@
         <button type="button" class="nb-tab" data-nb-tab="schedule">Schedule</button>
         <button type="button" class="nb-tab" data-nb-tab="saved">Saved Lines</button>
       </div>
+      <div class="nb-manual" id="nbManual">
+        <input type="text" id="manualWordInput" placeholder="Add a word or phrase manually (any form, e.g. skimming → skim)" autocomplete="off" />
+        <button type="button" class="mini-btn primary" id="manualWordBtn">+ Add</button>
+        <span class="nb-manual-msg" id="manualWordMsg"></span>
+      </div>
       <div class="nb-body" id="notebookContent"></div>
       <div class="nb-footer">
+        <button type="button" class="mini-btn" id="exportAnkiBtn" title="Tab-separated file, import in Anki via File → Import">Export Anki</button>
+        <label class="mini-btn file-label" title="Import words from Anki plain-text export (.txt/.tsv/.csv) — first column = word">
+          Import words
+          <input type="file" id="importWordsInput" accept=".txt,.tsv,.csv,text/plain,text/csv,text/tab-separated-values" hidden />
+        </label>
         <button type="button" class="mini-btn" id="exportSaveBtn">Export JSON</button>
         <label class="mini-btn file-label">
           Import JSON

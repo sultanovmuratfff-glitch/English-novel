@@ -88,7 +88,17 @@
     "caleb_mercer": "assets/jojo/characters/caleb_mercer.png",
     "freya_lind": "assets/jojo/characters/freya_lind.png",
     "tomas_silva": "assets/jojo/characters/tomas_silva.png",
-    "kate_callahan": "assets/jojo/characters/kate_callahan.png"
+    "kate_callahan": "assets/jojo/characters/kate_callahan.png",
+    "hana_sato_lounge": "assets/jojo/characters/hana_sato_lounge.png",
+    "chloe_miller_beach": "assets/jojo/characters/chloe_miller_beach.png",
+    "chloe_miller_lounge": "assets/jojo/characters/chloe_miller_lounge.png",
+    "hana_sato_beach": "assets/jojo/characters/hana_sato_beach.png",
+    "maren_solberg_lounge": "assets/jojo/characters/maren_solberg_lounge.png",
+    "maren_solberg_beach": "assets/jojo/characters/maren_solberg_beach.png",
+    "tessa_morgan_beach": "assets/jojo/characters/tessa_morgan_beach.png",
+    "tessa_morgan_lounge": "assets/jojo/characters/tessa_morgan_lounge.png",
+    "kate_callahan_beach": "assets/jojo/characters/kate_callahan_beach.png",
+    "kate_callahan_lounge": "assets/jojo/characters/kate_callahan_lounge.png"
   },
   "spriteMeta": {
     "uncle_ben": {
@@ -356,6 +366,66 @@
       "flip": false
     },
     "kate_callahan": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "hana_sato_lounge": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "chloe_miller_beach": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "chloe_miller_lounge": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "hana_sato_beach": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "maren_solberg_lounge": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "maren_solberg_beach": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "tessa_morgan_beach": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "tessa_morgan_lounge": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "kate_callahan_beach": {
+      "scale": 1.0,
+      "x": "50%",
+      "y": "0%",
+      "flip": false
+    },
+    "kate_callahan_lounge": {
       "scale": 1.0,
       "x": "50%",
       "y": "0%",

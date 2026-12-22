@@ -56,10 +56,12 @@ export function isUsableTarget(v) {
   if (t.split(/\s+/).length > 7) return false;
   if (!/[a-z]/i.test(t)) return false;
   // Homograph index numbers ("can2", "wind1"), slash fragments ("around/round"),
-  // prices/numbers and dictionary labels are also unusable as targets.
+  // OCR artifacts ("leftovers n food...", "i-n the lon~..."), prices/numbers.
   if (/^[a-z]+\d+$/i.test(t)) return false;
   if (/^[a-z]+\/[a-z]+$/i.test(t)) return false;
-  if (/[€$£%]|\d/.test(t)) return false;
+  if (/[€$£%~]|\d/.test(t)) return false;
+  if (/\b(n|v|adj|adv)\s+[a-z]{2,}\s+[a-z]{2,}/i.test(t)) return false;
+  if (/\b[a-z]-[a-z]\b/i.test(t)) return false;
   return true;
 }
 

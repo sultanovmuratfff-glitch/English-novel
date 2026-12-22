@@ -17,10 +17,10 @@ import {
   retrievability,
   reviewCard,
 } from "./fsrs.js";
-import { generateDynamicScene, judgeReply, matchesTarget } from "./llm.js";
-import { DAILY_TRACKS, PROLOGUE_SCENE, getDynamicSceneTemplate, getHandcraftedScene } from "./story_schedule.js";
+import { generateNextBeat, judgeReply, matchesTarget, openInteractiveScene } from "./llm.js";
+import { DAILY_TRACKS, PROLOGUE_SCENE, getDynamicSceneTemplate } from "./story_schedule.js";
 
-const SAVE_KEY = "kestrel_bay_renpy_v2";
+const SAVE_KEY = "kestrel_bay_renpy_v4";
 const SETTINGS = {
   llmMode: "api",
   apiBase: "/api/llm/v1",
@@ -46,6 +46,7 @@ let nbTab = "words";
 let activeLookupWord = null;
 let essayTargets = [];
 let essayCheckedText = "";
+let essayReviewedIds = new Set();
 
 function dictionaryTerm(term) {
   return String(term || "")
@@ -60,6 +61,76 @@ function dictionaryTerm(term) {
 
 function cambridgeUrl(term) {
   return `https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(dictionaryTerm(term))}`;
+}
+
+const SIMPLE_IRREGULAR_LEMMA = {
+  ran: "run", running: "run", got: "get", gotten: "get", getting: "get",
+  took: "take", taken: "take", taking: "take", made: "make", making: "make",
+  gave: "give", given: "give", giving: "give", came: "come", coming: "come",
+  kept: "keep", brought: "bring", found: "find", went: "go", gone: "go",
+  held: "hold", stood: "stand", lost: "lose", broke: "break", broken: "break",
+  fell: "fall", fallen: "fall", felt: "feel", thought: "think", left: "leave",
+  saw: "see", seen: "see", told: "tell", wrote: "write", written: "write",
+  drew: "draw", drawn: "draw", wore: "wear", worn: "wear", spoke: "speak",
+  spoken: "speak", grew: "grow", grown: "grow", threw: "throw", thrown: "throw",
+  knew: "know", known: "know", paid: "pay", said: "say", met: "meet",
+  caught: "catch", built: "build", bought: "buy", sent: "send", spent: "spend",
+  sat: "sit", began: "begin", begun: "begin", led: "lead", had: "have",
+  did: "do", done: "do", does: "do", was: "be", were: "be", been: "be",
+  worse: "bad", worst: "bad", better: "good", best: "good",
+};
+
+function candidateLemmas(rawWord) {
+  const w = String(rawWord || "").toLowerCase().trim();
+  if (!w) return [];
+  const out = [w];
+  if (SIMPLE_IRREGULAR_LEMMA[w]) out.push(SIMPLE_IRREGULAR_LEMMA[w]);
+
+  const pushUnique = (c) => {
+    if (c && c.length >= 2 && !out.includes(c)) out.push(c);
+  };
+
+  if (w.endsWith("ing") && w.length > 4) {
+    const stem = w.slice(0, -3);
+    pushUnique(stem);
+    pushUnique(stem + "e");
+    if (stem.length >= 2 && stem[stem.length - 1] === stem[stem.length - 2]) {
+      pushUnique(stem.slice(0, -1)); // skimming -> skim, running -> run
+    }
+    if (stem.endsWith("y")) pushUnique(stem);
+    if (stem.endsWith("i")) pushUnique(stem.slice(0, -1) + "ie");
+  }
+  if (w.endsWith("ied") && w.length > 4) pushUnique(w.slice(0, -3) + "y");
+  if (w.endsWith("ed") && w.length > 3) {
+    const stem = w.slice(0, -2);
+    pushUnique(stem);
+    pushUnique(stem + "e");
+    if (stem.length >= 2 && stem[stem.length - 1] === stem[stem.length - 2]) {
+      pushUnique(stem.slice(0, -1)); // stopped -> stop, skimmed -> skim
+    }
+  }
+  if (w.endsWith("ies") && w.length > 4) pushUnique(w.slice(0, -3) + "y");
+  if (w.endsWith("es") && w.length > 3) {
+    pushUnique(w.slice(0, -2));
+    pushUnique(w.slice(0, -1));
+  }
+  if (w.endsWith("s") && !w.endsWith("ss") && w.length > 3) pushUnique(w.slice(0, -1));
+  return out;
+}
+
+function resolveDictEntry(word) {
+  const cands = candidateLemmas(word);
+  for (const c of cands) {
+    const hit = vocabByLookup.get(c);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+function bestBaseForm(word, dictEntry = null) {
+  if (dictEntry?.lookup || dictEntry?.term) return dictEntry.lookup || dictEntry.term;
+  const cands = candidateLemmas(word);
+  return cands[cands.length - 1] || String(word || "").toLowerCase();
 }
 
 function escapeHtml(s) {
@@ -86,6 +157,10 @@ function makeInitialState() {
     beatIdx: 0,
     cohort,
     cards: {}, // vocabId -> FSRS card
+    rapport: {}, // hidden per-character trust counter (unlocks beachwear & warm scenes)
+    customVocab: {}, // user-added words not in the bundle (id -> entry), persisted
+    storyMemory: [], // persistent plot facts & player decisions characters know
+    playerJournal: [], // private evening essays — known ONLY to Narrator/Director, NEVER to characters
     savedLines: [], // { speaker, text, words, day, track }
     sceneLog: [], // { who, text }
     dynamicScenes: {}, // "day:track" -> generated scene
@@ -104,6 +179,10 @@ function loadState() {
         }
         parsed.cards = cards;
         if (!Array.isArray(parsed.savedLines)) parsed.savedLines = [];
+        if (!parsed.rapport || typeof parsed.rapport !== "object") parsed.rapport = {};
+        if (!Array.isArray(parsed.storyMemory)) parsed.storyMemory = [];
+        if (!Array.isArray(parsed.playerJournal)) parsed.playerJournal = [];
+        if (!parsed.customVocab || typeof parsed.customVocab !== "object") parsed.customVocab = {};
         if (!Array.isArray(parsed.sceneLog)) parsed.sceneLog = [];
         if (!parsed.dynamicScenes) parsed.dynamicScenes = {};
         return parsed;
@@ -149,9 +228,20 @@ function getCohortTargetsForScene(day, trackId) {
 async function ensureSceneLoaded() {
   if (!state.prologueDone) {
     currentTargets = [];
-    currentScene = PROLOGUE_SCENE;
+    const pKey = "0:prologue";
+    if (!state.dynamicScenes[pKey]) {
+      // Only Beat 0 (arrival with Uncle Ben) is fixed; all replies after it are live AI!
+      state.dynamicScenes[pKey] = {
+        ...PROLOGUE_SCENE,
+        totalBeats: 3,
+        beats: [{ ...PROLOGUE_SCENE.beats[0] }],
+      };
+      saveState();
+    }
+    currentScene = state.dynamicScenes[pKey];
     return;
   }
+
   const track = currentTrack();
   const key = `${state.day}:${track.id}`;
   currentTargets = getCohortTargetsForScene(state.day, track.id);
@@ -168,12 +258,6 @@ async function ensureSceneLoaded() {
     }
   }
 
-  const handcrafted = getHandcraftedScene(state.day, track.id);
-  if (handcrafted) {
-    currentScene = handcrafted;
-    return;
-  }
-
   if (state.dynamicScenes[key]) {
     currentScene = state.dynamicScenes[key];
     return;
@@ -185,11 +269,22 @@ async function ensureSceneLoaded() {
     vocabById,
     currentDay: state.day,
     excludeIds: currentTargets.map((t) => t.id),
-    count: 2,
+    count: 3,
   });
 
-  $("npcLine").textContent = "...";
-  const gen = await generateDynamicScene({
+  const availLocs = (bundle.locations || [])
+    .filter((l) => manifest.backgrounds?.[l.id])
+    .map((l) => l.id);
+  const availChars = (bundle.characters || [])
+    .filter((c) => manifest.characters?.[c.id])
+    .map((c) => ({ id: c.id, name: c.name, role: c.role }));
+
+  $("npcLine").textContent = "Preparing next scene...";
+  $("vnChoices").classList.add("hidden");
+  $("composeStrip").classList.add("hidden");
+  $("continueIndicator").classList.add("hidden");
+
+  const opened = await openInteractiveScene({
     settings: SETTINGS,
     day: state.day,
     track: track.id,
@@ -198,9 +293,33 @@ async function ensureSceneLoaded() {
     targets: currentTargets,
     recycleWords: recycle,
     unitTitle: currentTargets.find((t) => t.unit_title)?.unit_title || "",
+    storyMemory: state.storyMemory || [],
+    playerJournal: state.playerJournal || [],
+    rapport: state.rapport || {},
+    availableLocations: availLocs,
+    availableCharacters: availChars,
   });
 
-  currentScene = { ...tpl, beats: gen.beats };
+  const chosenBg = opened.bg && manifest.backgrounds?.[opened.bg] ? opened.bg : tpl.bg;
+  const castSet = new Set(
+    (Array.isArray(opened.cast) ? opened.cast : []).filter((id) => manifest.characters?.[id])
+  );
+  if (opened.beat?.speakerId && manifest.characters?.[opened.beat.speakerId] && castSet.size < 3) {
+    castSet.add(opened.beat.speakerId);
+  }
+  const finalCast = castSet.size ? [...castSet].slice(0, 3) : tpl.cast;
+  const primaryChar = (bundle.characters || []).find((c) => c.id === finalCast[0]);
+
+  currentScene = {
+    ...tpl,
+    title: opened.title || tpl.title,
+    bg: chosenBg,
+    cast: finalCast,
+    characterId: finalCast[0] || tpl.characterId,
+    characterName: primaryChar?.name || tpl.characterName,
+    totalBeats: 5,
+    beats: [opened.beat],
+  };
   state.dynamicScenes[key] = currentScene;
   saveState();
 }
@@ -224,7 +343,7 @@ function renderClickableLine(text) {
     if (prefix) wrap.appendChild(document.createTextNode(prefix));
 
     const span = document.createElement("span");
-    const entry = vocabByLookup.get(clean.toLowerCase());
+    const entry = resolveDictEntry(clean);
     const saved = Boolean(entry && state.cards[entry.id]);
     span.className = `w-tok${saved ? " saved" : ""}`;
     span.textContent = clean;
@@ -239,15 +358,16 @@ function renderClickableLine(text) {
 }
 
 function openGlossPopover(word, anchorEl, dictEntry = null) {
-  activeLookupWord = { word, entry: dictEntry };
+  const resolved = dictEntry || resolveDictEntry(word);
+  const term = bestBaseForm(word, resolved);
+  activeLookupWord = { word: term, entry: resolved };
   const pop = $("glossPopover");
-  const term = dictEntry?.lookup || dictEntry?.term || word;
   $("glossWord").textContent = term;
   $("glossDictLink").href = cambridgeUrl(term);
 
   const defEl = $("glossDef");
-  if (dictEntry?.definition) {
-    defEl.textContent = dictEntry.definition;
+  if (resolved?.definition) {
+    defEl.textContent = resolved.definition;
     defEl.classList.remove("hidden");
   } else {
     defEl.textContent = "";
@@ -255,7 +375,7 @@ function openGlossPopover(word, anchorEl, dictEntry = null) {
   }
 
   const saveBtn = $("glossSaveBtn");
-  const existingId = dictEntry?.id || `lookup_${word.toLowerCase()}`;
+  const existingId = resolved?.id || `lookup_${term.toLowerCase()}`;
   const alreadySaved = Boolean(state.cards[existingId]);
   saveBtn.textContent = alreadySaved ? "Saved ✓" : "+ Add to list";
   saveBtn.disabled = alreadySaved;
@@ -274,37 +394,150 @@ function closeGlossPopover() {
   activeLookupWord = null;
 }
 
-function saveLookedUpWord() {
-  if (!activeLookupWord) return;
-  const { word, entry } = activeLookupWord;
-  const id = entry?.id || `lookup_${word.toLowerCase()}`;
+function registerCustomVocab(entry) {
+  vocabById.set(entry.id, entry);
+  if (!vocabByLookup.has(entry.lookup)) vocabByLookup.set(entry.lookup, entry);
+}
+
+// Adds a word (always in base form) to the player's list. Returns { id, term, existed }.
+function addWordToList(rawWord, entry = null) {
+  const resolved = entry || resolveDictEntry(rawWord);
+  const base = bestBaseForm(rawWord, resolved).toLowerCase().trim();
+  const id = resolved?.id || `lookup_${base.replace(/\s+/g, "_")}`;
   if (!vocabById.has(id)) {
     const custom = {
       id,
-      term: word,
-      lookup: word.toLowerCase(),
-      root: word.toLowerCase(),
-      kind: "word",
+      term: base,
+      lookup: base,
+      root: base,
+      kind: base.includes(" ") ? "phrase" : "word",
       pos: "",
       level: "",
       register: "neutral",
       definition: "",
       scene_track: currentTrack().id,
+      custom: true,
     };
-    vocabById.set(id, custom);
-    vocabByLookup.set(word.toLowerCase(), custom);
+    state.customVocab[id] = custom;
+    registerCustomVocab(custom);
   }
+  const existed = Boolean(state.cards[id]);
   const prev = state.cards[id] || createCard(id);
   const next = recordExposure(prev, { receptive: true });
-  next.source = entry ? prev.source || "lookup" : "lookup";
+  next.source = prev.source === "curriculum" ? "curriculum" : "lookup";
   if (next.introducedDay == null) next.introducedDay = state.day;
   if (next.cohortWeek == null) next.cohortWeek = state.week;
   if (!next.targetTrack) next.targetTrack = currentTrack().id;
   state.cards[id] = next;
   saveState();
+  return { id, term: base, existed };
+}
 
+function ankiEscape(s) {
+  return String(s || "").replace(/\t/g, " ").replace(/\r?\n/g, "<br>");
+}
+
+// Anki "Notes in Plain Text" compatible export (File → Import in Anki).
+function exportAnki() {
+  const rows = ["#separator:tab", "#html:true", "#tags column:4"];
+  let n = 0;
+  for (const c of Object.values(state.cards)) {
+    const v = vocabById.get(c.id);
+    if (!v) continue;
+    const term = (v.lookup || v.term || "").trim();
+    if (!term) continue;
+    const parts = [];
+    if (v.definition) parts.push(ankiEscape(v.definition));
+    if (c.bestSentence) parts.push(`<i>${ankiEscape(c.bestSentence)}</i>`);
+    if (c.lastRecast) parts.push(`Natural: ${ankiEscape(c.lastRecast)}`);
+    parts.push(`<a href="${cambridgeUrl(term)}">Cambridge Dictionary</a>`);
+    const tags = ["kestrel_bay", v.kind || "word", v.level ? `lvl_${v.level}` : "", v.scene_track || ""]
+      .filter(Boolean)
+      .join(" ")
+      .replace(/[^A-Za-z0-9_ -]/g, "");
+    rows.push([ankiEscape(term), parts.join("<br><br>"), ankiEscape(v.pos || ""), tags].join("\t"));
+    n += 1;
+  }
+  const blob = new Blob([rows.join("\n") + "\n"], { type: "text/tab-separated-values;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `kestrel_bay_anki_${new Date().toISOString().slice(0, 10)}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+  $("manualWordMsg").textContent = `Exported ${n} cards for Anki.`;
+}
+
+// Imports words from an Anki plain-text/CSV/TSV export: first column = word/phrase.
+async function importWordsFile(file) {
+  const text = await file.text();
+  let added = 0;
+  let skipped = 0;
+  const seen = new Set();
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    const delim = line.includes("\t") ? "\t" : line.includes(";") ? ";" : ",";
+    let first = line.split(delim)[0] || "";
+    first = first.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/^"|"$/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+    if (!/^[a-z][a-z' -]{0,60}$/.test(first) || seen.has(first)) {
+      skipped += 1;
+      continue;
+    }
+    seen.add(first);
+    const { existed } = addWordToList(first);
+    if (existed) skipped += 1;
+    else added += 1;
+    if (added >= 500) break;
+  }
+  $("manualWordMsg").textContent = `Imported ${added} new word${added === 1 ? "" : "s"} (${skipped} skipped).`;
+  renderNotebook();
+}
+
+function handleManualWordAdd() {
+  const input = $("manualWordInput");
+  const msg = $("manualWordMsg");
+  const raw = input.value.trim();
+  if (!raw) return;
+  if (!/^[A-Za-z][A-Za-z' -]{0,60}$/.test(raw)) {
+    msg.textContent = "Use English letters only.";
+    return;
+  }
+  const { term, existed } = addWordToList(raw.toLowerCase());
+  msg.textContent = existed ? `"${term}" is already in your list.` : `Added "${term}" (base form).`;
+  input.value = "";
+  renderNotebook();
+}
+
+function saveLookedUpWord() {
+  if (!activeLookupWord) return;
+  const { word, entry } = activeLookupWord;
+  const { id } = addWordToList(word, entry);
+  void id;
   $("glossSaveBtn").textContent = "Saved ✓";
   $("glossSaveBtn").disabled = true;
+}
+
+const BEACH_BGS = new Set(["sandy_beach", "beach_boardwalk", "surf_shack"]);
+const LOUNGE_BGS = new Set(["dorm_kitchen", "dorm_lounge", "dorm_player_room", "dorm_girl_room", "dorm_balcony", "dorm_rooftop"]);
+
+function resolveSpriteId(cid, bgId) {
+  const r = Number(state.rapport?.[cid] || 0);
+  const beachKey = `${cid}_beach`;
+  const loungeKey = `${cid}_lounge`;
+  if ((BEACH_BGS.has(bgId) || bgId === "dorm_bathroom") && r >= 3 && manifest.characters?.[beachKey]) {
+    return beachKey;
+  }
+  if ((LOUNGE_BGS.has(bgId) || bgId === "dorm_bathroom") && manifest.characters?.[loungeKey]) {
+    return loungeKey;
+  }
+  return cid;
+}
+
+function addRapport(cid, amount = 1) {
+  if (!cid) return;
+  if (!state.rapport) state.rapport = {};
+  state.rapport[cid] = Number(state.rapport[cid] || 0) + amount;
 }
 
 function renderScene() {
@@ -331,7 +564,8 @@ function renderScene() {
   const spritesWrap = $("vnSprites");
   spritesWrap.innerHTML = "";
   for (const cid of cast) {
-    const spUrl = manifest.characters?.[cid];
+    const spriteKey = resolveSpriteId(cid, bgId);
+    const spUrl = manifest.characters?.[spriteKey] || manifest.characters?.[cid];
     if (!spUrl) continue;
     const slot = document.createElement("div");
     slot.className = `vn-sprite-slot ${cid === activeSpeakerId ? "speaking" : "listening"}`;
@@ -420,14 +654,28 @@ function recordPassiveChoiceExposures(text) {
   }
 }
 
-function onChoiceClick(choiceText, beat) {
+async function onChoiceClick(choiceText, beat) {
   if (busy) return;
+  busy = true;
+  document.querySelectorAll("#vnChoices .choice-btn").forEach((b) => { b.disabled = true; });
   closeGlossPopover();
-  state.sceneLog.push({ who: currentScene.characterName, text: beat.text });
+  const speakerId = beat.speakerId || currentScene.characterId;
+  const speakerName = beat.speakerName || currentScene.characterName;
+  addRapport(speakerId, 1);
+  state.sceneLog.push({ who: speakerName, text: beat.text });
   state.sceneLog.push({ who: "You", text: choiceText });
+  if (choiceText && choiceText.length > 12) {
+    const label = state.prologueDone ? `Day ${state.day}` : "Prologue";
+    state.storyMemory.push(`${label} with ${speakerName}: player chose "${choiceText.slice(0, 90)}"`);
+    if (state.storyMemory.length > 30) state.storyMemory = state.storyMemory.slice(-30);
+  }
   recordPassiveChoiceExposures(beat.text);
   recordPassiveChoiceExposures(choiceText);
-  advanceBeatOrScene();
+  try {
+    await advanceBeatOrScene(choiceText);
+  } finally {
+    busy = false;
+  }
 }
 
 async function handleJudgeSubmit() {
@@ -447,7 +695,7 @@ async function handleJudgeSubmit() {
     targets: currentTargets,
     register: currentScene.register || currentTrack().register,
     sceneContext: beat.text,
-    characterName: currentScene.characterName,
+    characterName: beat.speakerName || currentScene.characterName,
     attemptNumber,
     usedHint: false,
   });
@@ -487,20 +735,85 @@ async function handleJudgeSubmit() {
   }
 }
 
-function handleComposeContinue() {
-  if (!lastApprovedText) return;
+async function handleComposeContinue() {
+  if (!lastApprovedText || busy) return;
+  busy = true;
+  $("continueBtn").disabled = true;
   const beat = currentScene.beats[state.beatIdx];
-  state.sceneLog.push({ who: currentScene.characterName, text: beat.text });
+  const speakerId = beat.speakerId || currentScene.characterId;
+  const speakerName = beat.speakerName || currentScene.characterName;
+  addRapport(speakerId, 2);
+  state.sceneLog.push({ who: speakerName, text: beat.text });
   state.sceneLog.push({ who: "You", text: lastApprovedText });
-  waitingContinue = true;
-  saveState();
-  renderScene();
+  state.storyMemory.push(`Day ${state.day} with ${speakerName}: player said "${lastApprovedText.slice(0, 120)}"`);
+  if (state.storyMemory.length > 30) state.storyMemory = state.storyMemory.slice(-30);
+  try {
+    // Live AI directly reacts to the player's composed sentence!
+    await advanceBeatOrScene(lastApprovedText);
+  } finally {
+    busy = false;
+    $("continueBtn").disabled = false;
+  }
 }
 
-async function advanceBeatOrScene() {
+async function advanceBeatOrScene(playerText = "") {
   waitingContinue = false;
-  if (state.beatIdx < (currentScene.beats.length - 1)) {
-    state.beatIdx += 1;
+  const totalBeats = currentScene.totalBeats || 5;
+  const currentBeat = currentScene.beats[state.beatIdx];
+  const isEndOfScene = Boolean(currentBeat?.isFinal) || state.beatIdx >= totalBeats - 1;
+
+  if (!isEndOfScene) {
+    const nextIdx = state.beatIdx + 1;
+    // Generate next beat live in response to playerText if not already generated
+    if (!currentScene.beats[nextIdx]) {
+      const isPrologue = !state.prologueDone;
+      const isFinalNext = nextIdx >= totalBeats - 1;
+      const isComposeNext = !isPrologue && nextIdx === totalBeats - 2;
+
+      const castIds = currentScene.cast?.length ? currentScene.cast : [currentScene.characterId];
+      const castInfo = castIds.map((id) => {
+        const ch = (bundle.characters || []).find((c) => c.id === id);
+        return { id, name: ch?.name || id, role: ch?.role || "" };
+      });
+      const recycle = getRecycleWordsForChoices({
+        cardsMap: state.cards,
+        vocabById,
+        currentDay: state.day,
+        excludeIds: currentTargets.map((t) => t.id),
+        count: 2,
+      });
+
+      $("npcLine").textContent = "...";
+      $("vnChoices").classList.add("hidden");
+      $("composeStrip").classList.add("hidden");
+
+      const nextBeat = await generateNextBeat({
+        settings: SETTINGS,
+        day: state.day,
+        track: isPrologue ? "arrival" : currentTrack().id,
+        register: currentScene.register || currentTrack().register,
+        sceneTitle: currentScene.title || "",
+        castInfo,
+        sceneHistory: state.sceneLog,
+        playerText,
+        beatIndex: nextIdx,
+        totalBeats,
+        isComposeNext,
+        isFinalNext,
+        targets: currentTargets,
+        recycleWords: recycle,
+        storyMemory: state.storyMemory || [],
+        playerJournal: state.playerJournal || [],
+        rapport: state.rapport || {},
+      });
+
+      if (nextBeat.memory_note) {
+        state.storyMemory.push(`Day ${state.day} (${currentTrack().id}): ${nextBeat.memory_note}`);
+        if (state.storyMemory.length > 30) state.storyMemory = state.storyMemory.slice(-30);
+      }
+      currentScene.beats.push(nextBeat);
+    }
+    state.beatIdx = nextIdx;
     saveState();
     renderScene();
     return;
@@ -563,6 +876,7 @@ function getEssayWords(maxCount = 10) {
 function openEssayModal() {
   essayTargets = getEssayWords(10);
   essayCheckedText = "";
+  essayReviewedIds = new Set();
   $("essayTitle").textContent = `End of Day ${state.day} Essay`;
   $("essayInput").value = "";
   $("essayJudgeBox").classList.add("hidden");
@@ -627,21 +941,31 @@ async function handleEssayCheck() {
   rec.textContent = res.recast ? `Natural version: ${res.recast}` : "";
   rec.classList.toggle("hidden", !res.recast);
 
-  // Record real FSRS reviews for every word actually used in the essay
+  // Record real FSRS reviews once per word on this day's essay (safe if re-checked).
   for (const t of used) {
+    if (essayReviewedIds.has(t.id)) continue;
     const prev = state.cards[t.id] || createCard(t.id);
     const updated = reviewCard(prev, res.passed ? 4 : 3, "text");
     updated.bestSentence = text.slice(0, 220);
     if (res.recast) updated.lastRecast = res.recast;
     state.cards[t.id] = updated;
+    essayReviewedIds.add(t.id);
   }
   essayCheckedText = text;
-  state.savedLines.push({
-    text,
-    words: usedNames,
-    day: state.day,
-    track: "essay",
-  });
+  const existingIdx = state.savedLines.findIndex((s) => s.track === "essay" && s.day === state.day);
+  const essayEntry = { text, words: usedNames, day: state.day, track: "essay" };
+  if (existingIdx >= 0) state.savedLines[existingIdx] = essayEntry;
+  else state.savedLines.push(essayEntry);
+
+  // Save evening journal privately for the Narrator/Director ONLY (characters never know it!).
+  const jPrefix = `Day ${state.day}:`;
+  const jLine = `${jPrefix} "${text.slice(0, 200)}"`;
+  if (!Array.isArray(state.playerJournal)) state.playerJournal = [];
+  const jIdx = state.playerJournal.findIndex((m) => m.startsWith(jPrefix));
+  if (jIdx >= 0) state.playerJournal[jIdx] = jLine;
+  else state.playerJournal.push(jLine);
+  if (state.playerJournal.length > 10) state.playerJournal = state.playerJournal.slice(-10);
+
   saveState();
   $("essayContinueBtn").classList.remove("hidden");
 }
@@ -723,6 +1047,7 @@ function renderNotebook() {
   });
   const body = $("notebookContent");
   body.innerHTML = "";
+  $("nbManual").classList.toggle("hidden", nbTab !== "words");
 
   if (nbTab === "words") {
     const cards = Object.values(state.cards);
@@ -788,6 +1113,21 @@ function renderNotebook() {
 }
 
 function bindEvents() {
+  $("manualWordBtn").onclick = handleManualWordAdd;
+  $("exportAnkiBtn").onclick = exportAnki;
+  $("importWordsInput").onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      await importWordsFile(file);
+    } catch (err) {
+      $("manualWordMsg").textContent = `Import failed: ${err.message}`;
+    }
+    e.target.value = "";
+  };
+  $("manualWordInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") handleManualWordAdd();
+  });
   $("glossCloseBtn").onclick = closeGlossPopover;
   $("glossSaveBtn").onclick = saveLookedUpWord;
   document.addEventListener("click", (e) => {
@@ -799,7 +1139,17 @@ function bindEvents() {
 
   $("submitBtn").onclick = handleJudgeSubmit;
   $("continueBtn").onclick = handleComposeContinue;
-  $("nextBeatBtn").onclick = () => advanceBeatOrScene();
+  $("nextBeatBtn").onclick = async () => {
+    if (busy) return;
+    busy = true;
+    $("nextBeatBtn").disabled = true;
+    try {
+      await advanceBeatOrScene();
+    } finally {
+      busy = false;
+      $("nextBeatBtn").disabled = false;
+    }
+  };
   $("nextWeekBtn").onclick = startNextWeek;
   $("essayCheckBtn").onclick = handleEssayCheck;
   $("essaySkipBtn").onclick = finishDayAfterEssay;
@@ -903,6 +1253,7 @@ async function boot() {
   }
 
   state = loadState();
+  for (const entry of Object.values(state.customVocab || {})) registerCustomVocab(entry);
   bindEvents();
   await ensureSceneLoaded();
   saveState();

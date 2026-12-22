@@ -56,37 +56,88 @@ function escapeRegExp(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+const IRREGULAR_FORMS = {
+  get: ["got", "gotten"],
+  take: ["took", "taken"],
+  make: ["made"],
+  run: ["ran"],
+  give: ["gave", "given"],
+  come: ["came"],
+  keep: ["kept"],
+  bring: ["brought"],
+  find: ["found"],
+  go: ["went", "gone"],
+  hold: ["held"],
+  stand: ["stood"],
+  lose: ["lost"],
+  break: ["broke", "broken"],
+  fall: ["fell", "fallen"],
+  feel: ["felt"],
+  think: ["thought"],
+  leave: ["left"],
+  see: ["saw", "seen"],
+  tell: ["told"],
+  write: ["wrote", "written"],
+  draw: ["drew", "drawn"],
+  wear: ["wore", "worn"],
+  speak: ["spoke", "spoken"],
+  grow: ["grew", "grown"],
+  throw: ["threw", "thrown"],
+  know: ["knew", "known"],
+  pay: ["paid"],
+  say: ["said"],
+  meet: ["met"],
+  catch: ["caught"],
+  build: ["built"],
+  buy: ["bought"],
+  send: ["sent"],
+  spend: ["spent"],
+  sit: ["sat"],
+  begin: ["began", "begun"],
+  lead: ["led"],
+  have: ["had", "has"],
+  do: ["did", "done", "does"],
+};
+
+function wordPattern(w) {
+  const stem = w.length > 5 ? w.slice(0, -2) : w.length > 3 ? w.slice(0, -1) : w;
+  const forms = [escapeRegExp(stem) + "[a-z'-]*", ...(IRREGULAR_FORMS[w] || []).map(escapeRegExp)];
+  return `\\b(?:${forms.join("|")})\\b`;
+}
+
 export function matchesTarget(text, item) {
   const lower = String(text || "").toLowerCase().replace(/[’‘]/g, "'");
   const base = (item?.lookup || item?.term || "")
     .toLowerCase()
-    .replace(/\([^)]*\)/g, "")
-    .replace(/\b(sth|sb|swh)\b/g, "")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\b(sb's|sth's|one's|sb|sth|swh)\b/g, " ")
     .replace(/[’‘]/g, "'")
+    .replace(/\s*\/\s*/g, "/")
     .replace(/\s+/g, " ")
     .trim();
 
-  const words = base.split(/\s+/).filter((w) => w.length >= 2);
-  if (!words.length) return true;
+  const stop = new Set(["a", "an", "the", "to", "of", "in", "on", "at", "and", "or", "be", "your", "my", "his", "her", "its", "their", "our"]);
+  const rawTokens = base.split(/\s+/).filter((w) => w.length >= 2);
+  if (!rawTokens.length) return true;
 
-  if (words.length === 1) {
-    const w = words[0];
-    const stem = w.length > 5 ? w.slice(0, -2) : w.length > 3 ? w.slice(0, -1) : w;
-    return new RegExp(`\\b${escapeRegExp(stem)}[a-z'-]*\\b`, "i").test(lower);
-  }
-  if (words.length === 2) {
-    const firstStem = words[0].length > 4 ? words[0].slice(0, -1) : words[0];
+  const tokenMatches = (tok) => {
+    const alts = tok.split("/").filter((w) => w.length >= 2);
+    if (!alts.length) return true;
+    return alts.some((w) => new RegExp(wordPattern(w), "i").test(lower));
+  };
+
+  if (rawTokens.length === 1) return tokenMatches(rawTokens[0]);
+
+  if (rawTokens.length === 2 && !rawTokens[0].includes("/") && !rawTokens[1].includes("/")) {
     return new RegExp(
-      `\\b${escapeRegExp(firstStem)}[a-z'-]*\\b(?:\\s+\\S+){0,3}\\s+\\b${escapeRegExp(words[1])}[a-z'-]*\\b`,
+      `${wordPattern(rawTokens[0])}(?:\\s+\\S+){0,3}\\s+${wordPattern(rawTokens[1])}`,
       "i"
     ).test(lower);
   }
-  const content = words.filter((w) => !["a", "an", "the", "to", "of", "in", "on", "at", "and", "or"].includes(w));
-  const check = content.length ? content : words;
-  const hits = check.filter((w) => {
-    const st = w.length > 5 ? w.slice(0, -1) : w;
-    return new RegExp(`\\b${escapeRegExp(st)}[a-z'-]*\\b`, "i").test(lower);
-  }).length;
+
+  const content = rawTokens.filter((w) => !stop.has(w));
+  const check = content.length ? content : rawTokens;
+  const hits = check.filter(tokenMatches).length;
   return hits / check.length >= 0.7;
 }
 
@@ -168,7 +219,7 @@ export async function judgeReply({
         player_reply: text,
       });
 
-      const res = await callOpenAICompatible({ settings, system, user, temperature: 0.1, maxTokens: 900 });
+      const res = await callOpenAICompatible({ settings, system, user, temperature: 0.1, maxTokens: 2600 });
       const missing = Array.isArray(res.missing_words)
         ? res.missing_words.map((w) => String(w || "").trim()).filter(Boolean)
         : [];
@@ -237,8 +288,8 @@ function localDynamicScene({ day, track, characterName, register, targets, recyc
   };
 }
 
-// Generates a cohesive 5-beat scene for Day 3+ (4 choice beats recycling earlier words + 1 compose beat).
-export async function generateDynamicScene({
+// Opens a new interactive scene by generating ONLY Beat 0 (title, bg, cast, opening line + 3 choices).
+export async function openInteractiveScene({
   settings,
   day,
   track,
@@ -247,36 +298,175 @@ export async function generateDynamicScene({
   targets = [],
   recycleWords = [],
   unitTitle = "",
+  storyMemory = [],
+  playerJournal = [],
+  rapport = {},
+  availableLocations = [],
+  availableCharacters = [],
 }) {
   if (isApiReady(settings)) {
     try {
       const system = [
-        "You write concise, natural American English scenes for a quiet Ren'Py visual novel about a PhD student in Kestrel Bay.",
+        "You are opening a new interactive scene in a quiet Ren'Py visual novel about a PhD student in Kestrel Bay (coastal-alpine university town).",
         "Respond ONLY in strict JSON matching:",
-        "{ beats: [{ text: string, choices?: [string, string, string] | [string], compose?: boolean, hint?: string, followUp?: string }] }",
+        "{ title: string, bg: string, cast: string[], beat: { speakerId: string, speakerName: string, text: string, choices: [string, string, string] } }",
         "Rules:",
-        "- Return exactly 5 beats.",
-        "- Beats 0, 1, 2: normal NPC lines (1-2 vivid sentences) with 3 simple, natural reply choices. Choices must NOT be forced to use target_words; instead gently recycle 1-2 recycle_words where natural.",
-        "- Beat 3: set compose: true, NO choices. Ask a clear question that makes using target_words natural and easy. Include a 1-line hint and a warm natural followUp reaction.",
-        "- Beat 4: short closing NPC line with 1 simple choice to move to the next scene.",
-        "- Match track: lab = PhD/research/interviews/academic writing; cafe = ordering/paying/everyday public life; dorm = daily life/roommates/theme unit.",
+        "- Pick bg ONLY from available_locations and cast (1-3 characters) ONLY from available_characters IDs.",
+        "- Continue the story naturally from story_memory and rapport (higher rapport -> warmer, closer, more romantic/honest).",
+        "- narrator_only_player_journal is the player's PRIVATE diary. Characters DO NOT KNOW it — NEVER mention or quote it! Use it ONLY behind the scenes to inspire an interesting situation if no other plot is pending.",
+        "- track='lab': PhD research, interviews, academic writing, handling stress/critique. track='cafe': public life, ordering, paying, small talk, coastal walks. track='dorm': dorm life (including bathroom/maintenance humor with Kate Callahan), relationships, feelings, anger/boundaries/stress.",
+        "- beat.text: 1-2 vivid, natural American English sentences opening the scene.",
+        "- beat.choices: 3 simple, natural first-person player replies (NOT forced to use target_words; gently weave 1 recycle_word if natural).",
       ].join("\n");
 
       const user = JSON.stringify({
         day,
         track,
-        character: characterName,
+        default_character: characterName,
         register,
         unit_title: unitTitle,
         target_words: targets.map((t) => ({ term: t.lookup || t.term, definition: t.definition || "" })),
         recycle_words: recycleWords.map((w) => w.lookup || w.term),
+        story_memory: storyMemory.slice(-12),
+        narrator_only_player_journal: playerJournal.slice(-5),
+        rapport,
+        available_locations: availableLocations,
+        available_characters: availableCharacters,
       });
 
-      const res = await callOpenAICompatible({ settings, system, user, temperature: 0.72, maxTokens: 1800 });
-      if (Array.isArray(res.beats) && res.beats.length >= 4) {
-        return { beats: res.beats };
+      const res = await callOpenAICompatible({ settings, system, user, temperature: 0.78, maxTokens: 1800 });
+      if (res?.beat?.text) {
+        return {
+          title: res.title ? String(res.title) : null,
+          bg: res.bg ? String(res.bg) : null,
+          cast: Array.isArray(res.cast) ? res.cast.map(String).slice(0, 3) : null,
+          beat: {
+            speakerId: res.beat.speakerId ? String(res.beat.speakerId) : null,
+            speakerName: res.beat.speakerName ? String(res.beat.speakerName) : characterName,
+            text: String(res.beat.text),
+            choices: Array.isArray(res.beat.choices) && res.beat.choices.length
+              ? res.beat.choices.map(String).slice(0, 3)
+              : ["Sounds good — tell me more.", "Yeah, I was just thinking about that.", "Let's take a look."],
+          },
+        };
       }
     } catch {}
   }
-  return localDynamicScene({ day, track, characterName, register, targets, recycleWords });
+  const fb = localDynamicScene({ day, track, characterName, register, targets, recycleWords });
+  return { title: null, bg: null, cast: null, beat: fb.beats[0] };
+}
+
+// Generates the NEXT interactive beat in direct response to what the player just clicked or typed.
+export async function generateNextBeat({
+  settings,
+  day,
+  track,
+  register,
+  sceneTitle = "",
+  castInfo = [],
+  sceneHistory = [],
+  playerText = "",
+  beatIndex = 1,
+  totalBeats = 5,
+  isComposeNext = false,
+  isFinalNext = false,
+  targets = [],
+  recycleWords = [],
+  storyMemory = [],
+  playerJournal = [],
+  rapport = {},
+}) {
+  if (isApiReady(settings)) {
+    try {
+      const modeRule = isComposeNext
+        ? "- THIS BEAT IS THE COMPOSE BEAT: set compose=true and OMIT choices. End your 1-2 sentence reply with a natural question or opening that makes using target_words easy and natural. Include a concise 1-line hint."
+        : isFinalNext
+          ? "- THIS IS THE FINAL CLOSING BEAT OF THE SCENE: wrap up naturally in 1-2 sentences, set choices to a 1-item array (e.g. [\"Sounds good, see you later!\"]), and include memory_note (1 sentence summarizing what happened in this scene)."
+          : "- Normal interactive beat: reply in 1-2 natural sentences and provide 3 distinct, natural first-person choices (NOT forced to use target_words; gently recycle 1 recycle_word if natural).";
+
+      const system = [
+        "You are writing the NEXT immediate line in a live interactive Ren'Py visual novel in Kestrel Bay.",
+        "CRITICAL RULE: Directly answer any question in player_message and react genuinely to what the player just said. NEVER ignore their message or jump to an unrelated scripted topic!",
+        "Respond ONLY in strict JSON matching:",
+        "{ speakerId: string, speakerName: string, text: string, choices?: string[], compose?: boolean, hint?: string, memory_note?: string }",
+        "Rules:",
+        "- Pick speakerId and speakerName from cast_info (if multiple characters are present, they can naturally trade lines!).",
+        "- Keep American English natural, warm, and aligned with register (academic in lab, casual elsewhere) and rapport.",
+        "- narrator_only_player_journal is PRIVATE — characters NEVER mention or quote it.",
+        modeRule,
+      ].join("\n");
+
+      const user = JSON.stringify({
+        day,
+        track,
+        scene_title: sceneTitle,
+        register,
+        beat_progress: `${beatIndex + 1}/${totalBeats}`,
+        cast_info: castInfo,
+        scene_so_far: sceneHistory.slice(-10),
+        player_message: playerText,
+        target_words: isComposeNext ? targets.map((t) => ({ term: t.lookup || t.term, definition: t.definition || "" })) : [],
+        recycle_words: recycleWords.map((w) => w.lookup || w.term),
+        story_memory: storyMemory.slice(-8),
+        narrator_only_player_journal: playerJournal.slice(-3),
+        rapport,
+      });
+
+      const res = await callOpenAICompatible({ settings, system, user, temperature: 0.75, maxTokens: 1600 });
+      if (res?.text) {
+        const primary = castInfo[0] || { id: "", name: "" };
+        const beat = {
+          speakerId: res.speakerId ? String(res.speakerId) : primary.id,
+          speakerName: res.speakerName ? String(res.speakerName) : primary.name,
+          text: String(res.text),
+        };
+        if (isComposeNext) {
+          beat.compose = true;
+          beat.hint = res.hint
+            ? String(res.hint)
+            : `Use naturally: ${targets.map((t) => t.lookup || t.term).join(", ")}`;
+        } else if (isFinalNext) {
+          beat.choices = Array.isArray(res.choices) && res.choices.length
+            ? [String(res.choices[0])]
+            : ["Sounds good — see you next!"];
+          beat.isFinal = true;
+          if (res.memory_note) beat.memory_note = String(res.memory_note);
+        } else {
+          beat.choices = Array.isArray(res.choices) && res.choices.length >= 2
+            ? res.choices.map(String).slice(0, 3)
+            : ["Makes sense — tell me more.", "I hear you.", "Good point, let's do that."];
+        }
+        return beat;
+      }
+    } catch {}
+  }
+
+  // Graceful local fallback if API is unavailable
+  const primary = castInfo[0] || { id: "", name: "" };
+  const tList = targets.map((t) => t.lookup || t.term).join(", ");
+  if (isComposeNext) {
+    return {
+      speakerId: primary.id,
+      speakerName: primary.name,
+      text: `Fair point. How would you put your own take on that right now?`,
+      compose: true,
+      hint: tList ? `Use naturally: ${tList}` : "",
+    };
+  }
+  if (isFinalNext) {
+    return {
+      speakerId: primary.id,
+      speakerName: primary.name,
+      text: "Good talking with you — let's pick this up again soon.",
+      choices: ["Sounds good, see you later!"],
+      isFinal: true,
+      memory_note: `Finished ${sceneTitle || track} on Day ${day}.`,
+    };
+  }
+  return {
+    speakerId: primary.id,
+    speakerName: primary.name,
+    text: "I hear you — that actually makes a lot of sense. What do you think we should do next?",
+    choices: ["Let's take it one step at a time.", "Good question — what do you suggest?", "I'm up for trying something new."],
+  };
 }
